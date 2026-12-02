@@ -1,0 +1,24 @@
+name: Bug
+description: Something went wrong. `wend bug "what happened" --issue` fills this in for you, logs included.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, what you saw.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `wend version`.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: wend doctor
+      description: The output of `wend doctor`, run inside the repository.
+      render: text

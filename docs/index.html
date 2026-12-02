@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wend · review changes in order</title>
+<meta name="description" content="wend groups a pull request into the parts that changed together, puts them in reading order, explains each one and flags what to check, in your terminal.">
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --text: #1d1d1b; --dim: #6b6a65; --line: #e4e1d9;
+    --accent: #2f6f5e; --accent-soft: #e3efe9; --code-bg: #f3f1ec; --term-bg: #16181b; --term-text: #d7dadf;
+    --add: #4fb07a; --del: #e06c6c; --high: #e0604a; --med: #d7a03b; --q: #6aa6e8;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121413; --panel: #1a1d1c; --text: #e8e6e1; --dim: #9a9890; --line: #2c302e;
+      --accent: #7cc4ab; --accent-soft: #1f2d28; --code-bg: #1f2321; --term-bg: #0b0c0d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
+  a { color: var(--accent); }
+  code, pre, .mono { font-family: var(--mono); font-size: 0.9em; }
+  code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .logo { font: 700 22px/1 var(--mono); letter-spacing: 0.02em; color: var(--text); text-decoration: none; }
+  .logo span { color: var(--accent); }
+  nav a { margin-left: 18px; color: var(--dim); text-decoration: none; font-size: 15px; }
+  nav a:hover { color: var(--text); }
+  .hero { padding: 48px 0 24px; }
+  .badge { display: inline-block; font: 600 12px/1 var(--sans); letter-spacing: 0.04em; text-transform: uppercase;
+           color: var(--accent); background: var(--accent-soft); padding: 6px 10px; border-radius: 99px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.12; margin: 16px 0 14px; letter-spacing: -0.02em; }
+  .lead { font-size: 19px; color: var(--dim); max-width: 680px; margin: 0 0 28px; }
+  .cmd { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line);
+         border-radius: 10px; padding: 12px 12px 12px 16px; max-width: 680px; }
+  .cmd pre { margin: 0; flex: 1; overflow-x: auto; white-space: pre; }
+  button.copy { font: 600 13px var(--sans); border: 1px solid var(--line); background: var(--bg); color: var(--text);
+                border-radius: 7px; padding: 7px 12px; cursor: pointer; }
+  button.copy:hover { border-color: var(--accent); }
+  .ver { color: var(--dim); font-size: 14px; margin-top: 10px; }
+  .term { margin: 40px 0 8px; background: var(--term-bg); color: var(--term-text); border-radius: 12px;
+          padding: 18px 20px; overflow-x: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+  .term pre { margin: 0; font: 13px/1.45 var(--mono); white-space: pre; }
+  .t-dim { color: #7d838c; } .t-acc { color: #7cc4ab; } .t-hi { color: var(--high); font-weight: 600; }
+  .t-med { color: var(--med); } .t-add { color: var(--add); } .t-del { color: var(--del); } .t-q { color: var(--q); }
+  .t-b { font-weight: 700; color: #fff; }
+  .caption { color: var(--dim); font-size: 14px; }
+  section { padding: 40px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h3 { font-size: 17px; margin: 22px 0 8px; }
+  .sub { color: var(--dim); margin: 0 0 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .card h3 { margin-top: 0; }
+  .card p { margin: 6px 0 0; color: var(--dim); font-size: 15px; }
+  .step { font: 700 13px var(--mono); color: var(--accent); }
+  pre.block { background: var(--code-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dim); font-weight: 600; }
+  td.mono { white-space: nowrap; }
+  .note { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; font-size: 15px; }
+  .keys { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 15px; }
+  kbd { font: 600 12px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px;
+        padding: 2px 7px; background: var(--panel); }
+  footer { color: var(--dim); font-size: 14px; padding: 30px 0 50px; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { nav a:not(.keep) { display: none; } .term pre { font-size: 11px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">wend<span>.</span></a>
+    <nav>
+      <a class="keep" href="#install">Install</a>
+      <a href="#start">Get started</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#feedback">Feedback</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <span class="badge">Private beta</span>
+    <h1>Review code changes in the order they make sense.</h1>
+    <p class="lead">wend splits a pull request into the parts that changed together, puts them in reading order, explains each one and points at what to check, then posts your review to GitHub. All in your terminal.</p>
+    <div class="cmd">
+      <pre id="installCmd">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</pre>
+      <button class="copy" data-copy="installCmd">Copy</button>
+    </div>
+    <div class="ver" id="ver">macOS and Linux. Checking for the latest release…</div>
+
+    <div class="term" aria-label="The wend review screen">
+<pre><span class="t-acc t-b"> wend </span> <span class="t-b">Add retry to payment webhooks</span>  <span class="t-dim">acme/api#412</span>       <span class="t-add">━━━━━━━━</span><span class="t-dim">──</span>  4 of 7 groups read · <span class="t-hi">1 high-risk left</span>
+ <span class="t-hi">● HIGH risk</span> · needs 2 approvals   <span class="t-dim">set by group 2</span>
+<span class="t-dim">────────────────────────────┬────────────────────────────────────────────────────────────────</span>
+ <span class="t-dim">GROUPS           4/7 read</span>  <span class="t-dim">│</span><span class="t-acc t-b">● GROUP 2 OF 7</span>                            <span class="t-dim">core · 2 hunks · 1 ask</span>
+ <span class="t-add">✓</span> <span class="t-dim">1</span> Intent           <span class="t-dim">LOW</span>   <span class="t-dim">│</span>
+<span class="t-acc">▸</span><span class="t-dim">◐ 2</span> <span class="t-b">Retry policy</span>     <span class="t-hi">HIGH</span>  <span class="t-dim">│</span> <span class="t-b">Retry policy in WebhookClient</span>  <span class="t-hi">HIGH</span>
+   <span class="t-dim">3</span> Callers updated  <span class="t-med">MED</span>   <span class="t-dim">│</span> Adds exponential backoff to deliver(). Callers in billing/ and
+   <span class="t-dim">4</span> Config + flags   <span class="t-med">MED</span>   <span class="t-dim">│</span> orders/ now see up to 3 attempts; the idempotency key must stay.
+ <span class="t-add">✓</span> <span class="t-dim">5</span> Tests            <span class="t-dim">LOW</span>   <span class="t-dim">│</span> <span class="t-dim">Why HIGH: Concurrency edits · 12 callers outside this change</span>
+   <span class="t-dim">6</span> Renames (12)     <span class="t-dim">skim</span>  <span class="t-dim">│────────────────────────────────────────────────────────────────</span>
+   <span class="t-dim">7</span> Lockfile         <span class="t-dim">skim</span>  <span class="t-dim">│</span>  <span class="t-add">☑</span> <span class="t-dim">▸</span> <span class="t-acc">webhook/backoff.ts</span>  <span class="t-dim">lines 1-30       30 lines folded · o opens</span>
+                            <span class="t-dim">│</span><span class="t-acc">▶</span> <span class="t-dim">☐ ▾</span> <span class="t-acc">webhook/client.ts</span>  <span class="t-dim">lines 38-52  semantic · WebhookClient.deliver</span>
+                            <span class="t-dim">│</span>    <span class="t-dim">41</span> <span class="t-del">-    await send(evt)</span>
+                            <span class="t-dim">│</span>    <span class="t-dim">41</span> <span class="t-add">+    await retry(() => send(evt), { max: 3 })</span>
+                            <span class="t-dim">│</span>        <span class="t-dim">╭──────────────────────────────────────────────╮</span>
+                            <span class="t-dim">│</span>        <span class="t-dim">│</span> <span class="t-hi">! concern</span>                                    <span class="t-dim">│</span>
+                            <span class="t-dim">│</span>        <span class="t-dim">│</span> The idempotency key is regenerated per try.  <span class="t-dim">│</span>
+                            <span class="t-dim">│</span>        <span class="t-dim">│</span> <span class="t-acc">[a] accept  [x] dismiss  [A] discuss</span>         <span class="t-dim">│</span>
+                            <span class="t-dim">│</span>        <span class="t-dim">╰──────────────────────────────────────────────╯</span>
+ <span class="t-acc">space</span> mark read   <span class="t-acc">a</span> accept   <span class="t-acc">x</span> dismiss   <span class="t-acc">A</span> discuss   <span class="t-acc">F</span> finish   <span class="t-acc">?</span> commands</pre>
+    </div>
+    <p class="caption">One group at a time, highest risk first, with the AI's questions under the lines they are about. You accept or dismiss each one; only what you accept is posted.</p>
+  </div>
+
+  <section>
+    <h2>What it does</h2>
+    <p class="sub">Built for reviewers, now that most changes arrive with an AI's help.</p>
+    <div class="grid">
+      <div class="card"><h3>Groups and orders the change</h3><p>Hunks that belong together are read together: the core change first, then its callers, tests and config. Renames and lockfiles are folded away as "skim".</p></div>
+      <div class="card"><h3>Explains, then asks</h3><p>Each group gets a short explanation and a few checked questions about the code. Every claim is verified against the diff before you see it.</p></div>
+      <div class="card"><h3>Talk it through</h3><p>Discuss any point with a read-only agent that can search the repository at the commit you are reviewing, then keep its answer as your comment.</p></div>
+      <div class="card"><h3>Finish where you review</h3><p>Request changes, comment or approve, posted as one GitHub review with your own login. Or hand the open points to your coding agent.</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p class="sub">One binary, no runtime. macOS (Apple silicon and Intel), Linux and Windows.</p>
+
+    <h3>macOS and Linux</h3>
+    <div class="cmd"><pre id="cmd2">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</pre><button class="copy" data-copy="cmd2">Copy</button></div>
+    <p class="caption">Downloads the right build, checks it against the published checksums, and installs it to <code>~/.local/bin</code>. <a href="install.sh">Read the script</a> first if you like.</p>
+
+    <h3>Homebrew</h3>
+    <div class="cmd"><pre id="cmd3">brew tap adesinah/wend https://github.com/adesinah/wend-releases
+brew install adesinah/wend/wend</pre><button class="copy" data-copy="cmd3">Copy</button></div>
+
+    <h3>Direct downloads</h3>
+    <div id="downloads"><p class="caption">Loading the latest release…</p></div>
+  </section>
+
+  <section id="start">
+    <h2>Get started</h2>
+    <p class="sub">You need <code>git</code>, the <a href="https://cli.github.com">GitHub CLI</a> logged in (<code>gh auth login</code>), and, for AI notes, either <a href="https://claude.com/claude-code">Claude Code</a> logged in or an Anthropic API key. wend works without AI too: <code>wend -no-llm</code>.</p>
+    <div class="grid">
+      <div class="card"><div class="step">1</div><h3>Check your setup</h3><pre class="block">wend doctor</pre><p>Checks git, gh, Claude Code or the API, and says how to fix anything missing.</p></div>
+      <div class="card"><div class="step">2</div><h3>Open a review</h3><pre class="block">wend          # this branch
+wend 771      # a PR by number
+wend &lt;PR URL&gt;</pre><p>Run it inside the repository's clone.</p></div>
+      <div class="card"><div class="step">3</div><h3>Read, decide, finish</h3>
+        <div class="keys">
+          <kbd>space</kbd><span>mark a hunk read</span>
+          <kbd>a</kbd> <span>accept an ask &nbsp;<kbd>x</kbd> dismiss it</span>
+          <kbd>A</kbd><span>discuss it with the agent</span>
+          <kbd>F</kbd><span>finish and post</span>
+          <kbd>?</kbd><span>every command, searchable</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2>What leaves your machine</h2>
+    <p class="sub">wend runs on your computer and has no servers of its own. Here is everything it sends, and where.</p>
+    <table>
+      <tr><th>To</th><th>What</th><th>When</th></tr>
+      <tr><td>Anthropic, through your Claude Code login or your API key</td><td>The change being reviewed: diff excerpts, the PR description, your repository's <code>REVIEW.md</code>, and files the agent opens to answer your questions</td><td>When AI notes are on (the default), and when you ask or discuss. <code>-no-llm</code> turns them off.</td></tr>
+      <tr><td>GitHub, through your <code>gh</code> login</td><td>Reads the PR. Posts your review, with only the comments and asks you accepted</td><td>Reading: when you open a PR. Posting: only when you finish and confirm the preview.</td></tr>
+      <tr><td>PostHog (usage counts)</td><td>Anonymous counts: how long a review took to open, how much was read, how many asks were accepted or dismissed, version and OS. Never code, file, repository or PR names, comments or prompts</td><td>Only if you say yes when wend first asks. <code>wend telemetry off</code> or <code>DO_NOT_TRACK=1</code> stops it.</td></tr>
+      <tr><td>Nobody</td><td>Session logs and crash reports, kept in <code>~/.local/state/wend</code>. They never hold code</td><td>Shared only when you run <code>wend bug</code> yourself.</td></tr>
+    </table>
+  </section>
+
+  <section id="feedback">
+    <h2>Feedback and bugs</h2>
+    <p class="sub">This is a beta, and your feedback shapes it.</p>
+    <div class="grid">
+      <div class="card"><h3>Something went wrong</h3><pre class="block">wend bug "what happened"</pre><p>Shows what it collected (the session log, crash reports, setup checks; never code), saves it, and with <code>--issue</code> files it here after asking.</p></div>
+      <div class="card"><h3>Ideas and questions</h3><p><a href="https://github.com/adesinah/wend-releases/issues/new/choose">Open an issue</a> on GitHub. Tell us what you reviewed and what felt slow or unclear.</p></div>
+    </div>
+  </section>
+
+  <section id="terms">
+    <h2>Beta terms</h2>
+    <p class="sub">wend is free to use during the beta. It is not open source: you may use it, but not redistribute, resell or reverse-engineer it. It comes with no warranty, and features may change. <a href="https://github.com/adesinah/wend-releases/blob/main/TERMS.md">Read the full terms</a>.</p>
+  </section>
+
+  <footer>wend · <a href="https://github.com/adesinah/wend-releases/releases">All releases</a> · <a href="https://github.com/adesinah/wend-releases/issues">Issues</a></footer>
+</div>
+
+<script>
+  const repo = "adesinah/wend-releases";
+  document.querySelectorAll("button.copy").forEach(b => b.addEventListener("click", async () => {
+    const text = document.getElementById(b.dataset.copy).textContent;
+    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); } catch (e) {}
+  }));
+  const platforms = [
+    ["macOS, Apple silicon", "wend_darwin_arm64.tar.gz"], ["macOS, Intel", "wend_darwin_amd64.tar.gz"],
+    ["Linux, x86-64", "wend_linux_amd64.tar.gz"], ["Linux, ARM64", "wend_linux_arm64.tar.gz"],
+    ["Windows, x86-64", "wend_windows_amd64.zip"], ["Windows, ARM64", "wend_windows_arm64.zip"],
+  ];
+  const size = n => n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.round(n / 1e3) + " KB";
+  fetch(`https://api.github.com/repos/${repo}/releases/latest`)
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(rel => {
+      const date = new Date(rel.published_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+      document.getElementById("ver").textContent = `Latest: ${rel.tag_name}, released ${date}. macOS and Linux.`;
+      const assets = Object.fromEntries(rel.assets.map(a => [a.name, a]));
+      let rows = "<table><tr><th>Platform</th><th>File</th><th>Size</th></tr>";
+      for (const [label, name] of platforms) {
+        const a = assets[name];
+        rows += a ? `<tr><td>${label}</td><td class="mono"><a href="${a.browser_download_url}">${name}</a></td><td>${size(a.size)}</td></tr>` : "";
+      }
+      const sums = assets["checksums.txt"];
+      rows += "</table>";
+      rows += `<p class="caption">${sums ? `Verify with <a href="${sums.browser_download_url}">checksums.txt</a> (SHA-256). ` : ""}On macOS, a direct download may be blocked the first time: right-click the binary and choose Open, or use the install script or Homebrew. <a href="${rel.html_url}">Release notes</a>.</p>`;
+      document.getElementById("downloads").innerHTML = rows;
+    })
+    .catch(() => {
+      document.getElementById("ver").textContent = "macOS and Linux. The first release is on its way.";
+      document.getElementById("downloads").innerHTML = '<div class="note">No release is published yet. <a href="https://github.com/adesinah/wend-releases">Watch the repository</a> (Releases only) to hear when it is.</div>';
+    });
+</script>
+</body>
+</html>
