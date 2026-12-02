@@ -155,7 +155,9 @@
     <p class="caption">Downloads the right build, checks it against the published checksums, and installs it to <code>~/.local/bin</code>. <a href="install.sh">Read the script</a> first if you like.</p>
 
     <h3>Homebrew</h3>
+    <p class="caption">Homebrew asks you to trust taps outside its own, hence the middle line.</p>
     <div class="cmd"><pre id="cmd3">brew tap adesinah/wend https://github.com/adesinah/wend-releases
+brew trust adesinah/wend
 brew install adesinah/wend/wend</pre><button class="copy" data-copy="cmd3">Copy</button></div>
 
     <h3>Direct downloads</h3>

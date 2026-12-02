@@ -18,6 +18,7 @@ Homebrew:
 
 ```sh
 brew tap adesinah/wend https://github.com/adesinah/wend-releases
+brew trust adesinah/wend
 brew install adesinah/wend/wend
 ```
 
