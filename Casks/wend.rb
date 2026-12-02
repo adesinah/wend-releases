@@ -4,21 +4,21 @@ cask "wend" do
 
   on_macos do
     on_arm do
-      sha256 "749473e708a03666553af41f4fc36cb220fed60818b198b7cfe58837781ed6ce"
+      sha256 "0c3bf0526ee9153b9f14261642f12550cbaa872fe51d0e068bfb9384f9d2b101"
       url "https://github.com/adesinah/wend-releases/releases/download/v#{version}/wend_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "05f3b783338d4a999875c10af07d626d53f8db6412f851492f7af405e3839c03"
+      sha256 "4b470501669562a560226f9db73c79c260fb14af94cb9d260cc0ccc6f653631c"
       url "https://github.com/adesinah/wend-releases/releases/download/v#{version}/wend_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "a4672d64c273e3c0eb1de4525a80f8d0c7d76690b15145a16c87300069e25f36"
+      sha256 "82908fbceeaddaf85d1afac55135a88521dc27d0fffb445d5f8aa27e2cd47362"
       url "https://github.com/adesinah/wend-releases/releases/download/v#{version}/wend_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "44921ab6c8f023470ba7ef35c57efdf9cc1c7df192bce7fdbf72dc2cc524b3bb"
+      sha256 "8e19c3aa6fa6fadc0396b7366bf31b210923b190e4430df5709fbedc18d86c32"
       url "https://github.com/adesinah/wend-releases/releases/download/v#{version}/wend_linux_amd64.tar.gz"
     end
   end
