@@ -148,7 +148,7 @@
       <div class="card"><h3>Explains, then asks</h3><p>Each group gets a short explanation and a few checked questions about the code. Every claim is verified against the diff before you see it.</p></div>
       <div class="card"><h3>Talk it through</h3><p>Discuss any point with a read-only agent that can search the repository at the commit you are reviewing, then keep its answer as your comment.</p></div>
       <div class="card"><h3>Propose a fix</h3><p>In a discussion, <kbd>ctrl+f</kbd> asks the agent for the smallest fix, shown as a diff. Keep it as a GitHub suggestion the author applies in one click, or copy it as a patch. The agent never edits your code.</p></div>
-      <div class="card"><h3>Your Claude Code or your API key</h3><p>AI notes run on the Anthropic API, or on your own Claude Code login when the API has no key or credit. Results are cached, so reopening a review takes about a second.</p></div>
+      <div class="card"><h3>Runs on the coding agent you already use</h3><p>AI notes, questions and discussions run on your own <a href="https://claude.com/claude-code">Claude Code</a> or <a href="https://github.com/openai/codex">Codex</a> <span class="since" data-v="0.2.1">new in v0.2.1</span>, read-only and on your own plan: no API key to set up. You choose the agent; without one, wend uses an Anthropic API key. Results are cached, so reopening a review takes about a second.</p></div>
       <div class="card"><h3>Built for the keyboard, fine with a mouse</h3><p>A searchable command palette (<kbd>?</kbd>), folding (read hunks fold away), line selection, comments, themes with a live preview, and clicks on everything.</p></div>
       <div class="card"><h3>Finish where you review</h3><p>Request changes, comment or approve, posted as one GitHub review with your own login. Or hand the open points to your coding agent.</p></div>
     </div>
@@ -188,9 +188,9 @@ brew install adesinah/wend/wend</pre><button class="copy" data-copy="cmd3">Copy<
 
   <section id="start">
     <h2>Get started</h2>
-    <p class="sub">You need <code>git</code>, the <a href="https://cli.github.com">GitHub CLI</a> logged in (<code>gh auth login</code>), and, for AI notes, either <a href="https://claude.com/claude-code">Claude Code</a> logged in or an Anthropic API key. wend works without AI too: <code>wend -no-llm</code>.</p>
+    <p class="sub">You need <code>git</code>, the <a href="https://cli.github.com">GitHub CLI</a> logged in (<code>gh auth login</code>), and, for AI notes, a coding agent logged in: <a href="https://claude.com/claude-code">Claude Code</a> or <a href="https://github.com/openai/codex">Codex</a>. An Anthropic API key works too. wend works without AI too: <code>wend -no-llm</code>.</p>
     <div class="grid">
-      <div class="card"><div class="step">1</div><h3>Check your setup</h3><pre class="block">wend doctor</pre><p>Checks git, gh, Claude Code or the API, and says how to fix anything missing.</p></div>
+      <div class="card"><div class="step">1</div><h3>Check your setup</h3><pre class="block">wend doctor</pre><p>Checks git, gh, your coding agent (Claude Code or Codex) and the API, and says which one wend will use and how to fix anything missing.</p></div>
       <div class="card"><div class="step">2</div><h3>Open a review</h3><pre class="block">wend          # this branch
 wend 771      # a PR by number
 wend &lt;PR URL&gt;</pre><p>Run it inside the repository's clone.</p></div>
@@ -220,6 +220,8 @@ wend &lt;PR URL&gt;</pre><p>Run it inside the repository's clone.</p></div>
           <code>wend cloud</code><span>tell us what a team version should do</span>
           <code>wend telemetry</code><span>usage counts on, off or status</span>
           <code>-plain</code><span>print the review plan instead of the screen</span>
+          <code>-agent codex</code><span>use Codex (or <code>claude-code</code>); also in settings (<kbd>,</kbd>)</span>
+          <code>-llm-via api</code><span>use the Anthropic API instead of your agent</span>
           <code>-no-llm</code><span>review without AI</span>
         </div>
       </div>
@@ -247,9 +249,9 @@ wend &lt;PR URL&gt;</pre><p>Run it inside the repository's clone.</p></div>
     <p class="sub">wend runs on your computer and has no servers of its own. Here is everything it sends, and where.</p>
     <table>
       <tr><th>To</th><th>What</th><th>When</th></tr>
-      <tr><td>Anthropic, through your Claude Code login or your API key</td><td>The change being reviewed: diff excerpts, the PR description, your repository's <code>REVIEW.md</code>, and files the agent opens to answer your questions</td><td>When AI notes are on (the default), and when you ask or discuss. <code>-no-llm</code> turns them off.</td></tr>
+      <tr><td>Your coding agent's provider, on your own login: Anthropic through Claude Code, or OpenAI through Codex. Or Anthropic through your API key</td><td>The change being reviewed: diff excerpts, the PR description, your repository's <code>REVIEW.md</code>, and files the agent opens to answer your questions</td><td>When AI notes are on (the default), and when you ask or discuss. <code>-no-llm</code> turns them off.</td></tr>
       <tr><td>GitHub, through your <code>gh</code> login</td><td>Reads the PR. Posts your review, with only the comments and asks you accepted</td><td>Reading: when you open a PR. Posting: only when you finish and confirm the preview.</td></tr>
-      <tr><td>PostHog (usage counts)</td><td>Anonymous counts: how long a review took to open, how much was read, how many asks were accepted or dismissed, version and OS. Never code, file, repository or PR names, comments or prompts</td><td>Only if you say yes when wend first asks. <code>wend telemetry off</code> or <code>DO_NOT_TRACK=1</code> stops it.</td></tr>
+      <tr><td>PostHog (usage counts)</td><td>Anonymous counts under a random install id: how long a review took to open, how much was read and in what order, how many asks were accepted or dismissed and why, size buckets, the languages in a change, version, OS and how wend was installed. Never code, file, repository or PR names, comments or prompts</td><td>Only if you say yes when wend first asks. <code>wend telemetry off</code> or <code>DO_NOT_TRACK=1</code> stops it.</td></tr>
       <tr><td>PostHog (the teams form below)</td><td>Only what you type into the form: your choices and, if you give it, your work email</td><td>Only when you press Send. The page has no tracking script and sets no cookies.</td></tr>
       <tr><td>Nobody</td><td>Session logs and crash reports, kept in <code>~/.local/state/wend</code>. They never hold code</td><td>Shared only when you run <code>wend bug</code> yourself.</td></tr>
     </table>

@@ -39,7 +39,7 @@ Other languages are grouped file by file, with risk signals and the AI's explana
 
 ## Get started
 
-You need `git`, the GitHub CLI logged in (`gh auth login`), and, for AI notes, Claude Code logged in or an Anthropic API key.
+You need `git`, the GitHub CLI logged in (`gh auth login`), and, for AI notes, a coding agent logged in: Claude Code or Codex (`-agent claude-code|codex`, or *Coding agent* in settings). An Anthropic API key works too.
 
 ```sh
 wend doctor     # checks your setup and says how to fix anything missing
@@ -53,9 +53,9 @@ Press `?` in the review for every command.
 
 wend has no servers of its own.
 
-- **Anthropic**, through your Claude Code login or your API key: the change being reviewed (diff excerpts, the PR description, `REVIEW.md`, files the agent opens to answer you), when AI notes are on or you ask a question. `-no-llm` turns AI notes off.
+- **Your coding agent's provider**, on your own login (Anthropic through Claude Code, or OpenAI through Codex), or Anthropic through your API key: the change being reviewed (diff excerpts, the PR description, `REVIEW.md`, files the agent opens to answer you), when AI notes are on or you ask a question. `-no-llm` turns AI notes off.
 - **GitHub**, through your `gh` login: reads the PR; posts your review only when you finish and confirm.
-- **PostHog**, only if you agree when wend first asks: anonymous usage counts, never code, names, comments or prompts. `wend telemetry off` or `DO_NOT_TRACK=1` stops them.
+- **PostHog**, only if you agree when wend first asks: anonymous usage counts under a random install id (timings, how much was read, asks accepted or dismissed, size buckets, languages, version, OS), never code, names, comments or prompts. `wend telemetry off` or `DO_NOT_TRACK=1` stops them.
 - Logs and crash reports stay in `~/.local/state/wend` and hold no code; they leave only when you run `wend bug`.
 
 ## Report a problem
