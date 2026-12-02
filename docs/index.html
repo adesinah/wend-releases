@@ -240,7 +240,7 @@ wend &lt;PR URL&gt;</pre><p>Run it inside the repository's clone.</p></div>
     </form>
     <div class="done note" id="teamsDone">
       <strong>Thank you.</strong> <span id="teamsDoneMore">We read every answer.</span>
-      <p id="bookCall" style="display:none; margin:10px 0 0"><a class="copy" id="bookLink" href="#" target="_blank" rel="noopener">Book a 20-minute call</a></p>
+      <p id="bookCall" style="display:none; margin:10px 0 0"><a class="copy" id="bookLink" href="#" target="_blank" rel="noopener">Book a time on Cal.com</a></p>
     </div>
   </section>
 
@@ -267,7 +267,7 @@ wend &lt;PR URL&gt;</pre><p>Run it inside the repository's clone.</p></div>
   // The teams form sends one event to PostHog when the visitor presses Send,
   // and nothing else: no tracking script, no cookies.
   const POSTHOG = { key: "phc_s2LWnTaWx9KrtXMHWp46SsmbEAMeNg3iHPNDjwugd7on", host: "https://us.i.posthog.com" };
-  const CAL_URL = ""; // the booking link; the "Book a call" button shows only when this is set
+  const CAL_URL = "https://cal.com/adesina/quick-chat"; // opens Cal in a new tab; this page loads nothing from Cal
   const from = new URLSearchParams(location.search).get("from") === "cli" ? "cli" : "page";
   document.getElementById("teamsForm").addEventListener("submit", async (ev) => {
     ev.preventDefault();
