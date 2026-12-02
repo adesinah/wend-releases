@@ -49,6 +49,10 @@
   .t-med { color: var(--med); } .t-add { color: var(--add); } .t-del { color: var(--del); } .t-q { color: var(--q); }
   .t-b { font-weight: 700; color: #fff; }
   .caption { color: var(--dim); font-size: 14px; }
+  figure.demo { margin: 36px 0 0; }
+  figure.demo video { display: block; width: 100%; height: auto; border-radius: 12px; background: #0d1117;
+                      box-shadow: 0 10px 30px rgba(0,0,0,0.18); }
+  figure.demo figcaption { color: var(--dim); font-size: 14px; margin-top: 10px; }
   .how-step { margin: 34px 0 10px; }
   .how-step h3 { font-size: 21px; margin: 6px 0 8px; }
   .how-step p { max-width: 760px; margin: 0 0 8px; }
@@ -122,6 +126,15 @@
       <button class="copy" data-copy="installCmd">Copy</button>
     </div>
     <div class="ver" id="ver">macOS and Linux. Checking for the latest release…</div>
+
+    <figure class="demo">
+      <video id="demo" autoplay muted loop playsinline preload="metadata" poster="wend-demo-poster.jpg"
+             aria-label="wend reviewing Bubble Tea #1693: reading and folding hunks, moving to the high-risk CI group, discussing a concern with the agent, accepting it, and the finish screen">
+        <source src="wend-demo.webm" type="video/webm">
+        <source src="wend-demo.mp4" type="video/mp4">
+      </video>
+      <figcaption>wend reviewing a real pull request, <a href="https://github.com/charmbracelet/bubbletea/pull/1693">Bubble Tea #1693</a>, in real time; only the wait for the agent's answer is cut. Nothing was posted.</figcaption>
+    </figure>
   </div>
 
   <section id="how">
@@ -581,6 +594,11 @@ wend &lt;PR URL&gt;</pre><p>Run it inside the repository's clone.</p></div>
       document.getElementById("ver").textContent = "macOS and Linux. The first release is on its way.";
       document.getElementById("downloads").innerHTML = '<div class="note">No release is published yet. <a href="https://github.com/adesinah/wend-releases">Watch the repository</a> (Releases only) to hear when it is.</div>';
     });
+  // the demo video: no autoplay for people who prefer reduced motion
+  const demo = document.getElementById("demo");
+  if (demo && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    demo.removeAttribute("autoplay"); demo.pause(); demo.controls = true;
+  }
 </script>
 </body>
 </html>
