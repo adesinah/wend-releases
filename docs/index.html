@@ -85,6 +85,10 @@
   button.primary:disabled { opacity: 0.6; cursor: default; }
   .done { display: none; }
   .err { color: var(--high); font-size: 14px; }
+  .since { font: 600 11px var(--sans); letter-spacing: .03em; padding: 2px 7px; border-radius: 99px; white-space: nowrap;
+    background: var(--accent-soft); color: var(--accent); }
+  .since.soon { background: var(--code-bg); color: var(--dim); }
+  td small { color: var(--dim); }
 </style>
 </head>
 <body>
@@ -93,6 +97,7 @@
     <a class="logo" href="#">wend<span>.</span></a>
     <nav>
       <a class="keep" href="#install">Install</a>
+      <a href="#languages">Languages</a>
       <a href="#start">Get started</a>
       <a href="#privacy">Privacy</a>
       <a href="#teams">Teams</a>
@@ -142,13 +147,30 @@
       <div class="card"><h3>Groups and orders the change</h3><p>Hunks that belong together are read together: the core change first, then its callers, tests and config. Renames and lockfiles are folded away as "skim".</p></div>
       <div class="card"><h3>Explains, then asks</h3><p>Each group gets a short explanation and a few checked questions about the code. Every claim is verified against the diff before you see it.</p></div>
       <div class="card"><h3>Talk it through</h3><p>Discuss any point with a read-only agent that can search the repository at the commit you are reviewing, then keep its answer as your comment.</p></div>
+      <div class="card"><h3>Propose a fix</h3><p>In a discussion, <kbd>ctrl+f</kbd> asks the agent for the smallest fix, shown as a diff. Keep it as a GitHub suggestion the author applies in one click, or copy it as a patch. The agent never edits your code.</p></div>
+      <div class="card"><h3>Your Claude Code or your API key</h3><p>AI notes run on the Anthropic API, or on your own Claude Code login when the API has no key or credit. Results are cached, so reopening a review takes about a second.</p></div>
+      <div class="card"><h3>Built for the keyboard, fine with a mouse</h3><p>A searchable command palette (<kbd>?</kbd>), folding (read hunks fold away), line selection, comments, themes with a live preview, and clicks on everything.</p></div>
       <div class="card"><h3>Finish where you review</h3><p>Request changes, comment or approve, posted as one GitHub review with your own login. Or hand the open points to your coding agent.</p></div>
     </div>
   </section>
 
+  <section id="languages">
+    <h2>Languages</h2>
+    <p class="sub">wend groups any change, in any language. In the languages below it also reads the code itself: which functions changed, who calls them, and which tests cover them, so related edits are read together and callers come after the code they call.</p>
+    <table>
+      <tr><th>Language</th><th>What wend understands</th><th>Since</th></tr>
+      <tr><td><strong>Go</strong></td><td>Functions, methods, types, constants; callers across packages; <code>foo_test.go</code> with <code>foo.go</code>; goroutines, channels and locks as risk signals</td><td><span class="since" data-v="0.1.0">v0.1.0</span></td></tr>
+      <tr><td><strong>TypeScript and JavaScript</strong><br><small>.ts .tsx .js .jsx .mjs .cjs</small></td><td>Functions, classes and methods, arrow functions, interfaces, types and enums; callers through imports, barrels, workspace packages and path aliases; <code>foo.test.ts</code>, <code>foo.spec.ts</code> and <code>__tests__/</code>; JSX</td><td><span class="since" data-v="0.2.0">v0.2.0</span></td></tr>
+      <tr><td><strong>Python</strong></td><td>Functions with decorators, classes and methods, module constants, <code>__all__</code>; callers through imports, relative imports and package <code>__init__.py</code> re-exports, in <code>src/</code> layouts and monorepos; <code>test_foo.py</code> with <code>foo.py</code></td><td><span class="since" data-v="0.2.0">v0.2.0</span></td></tr>
+      <tr><td><strong>Dart</strong></td><td>Classes, mixins, extensions, enums, constructors and methods; callers through <code>package:</code> imports, <code>show</code>/<code>as</code>, exports and <code>part</code> files; <code>foo_test.dart</code> and its <code>group</code>/<code>test</code> blocks; generated <code>.g.dart</code> and <code>.freezed.dart</code> files set aside</td><td><span class="since" data-v="0.2.0">v0.2.0</span></td></tr>
+      <tr><td>Everything else</td><td>Grouped file by file, with risk signals, rules from <code>REVIEW.md</code>, and the AI's explanations and questions</td><td><span class="since" data-v="0.1.0">v0.1.0</span></td></tr>
+    </table>
+    <p class="caption">Generated code, lock files, vendored packages and build output are recognised and folded away as "skim" in every language.</p>
+  </section>
+
   <section id="install">
     <h2>Install</h2>
-    <p class="sub">One binary, no runtime. macOS (Apple silicon and Intel), Linux and Windows.</p>
+    <p class="sub">One binary, no runtime. macOS (Apple silicon and Intel), Linux (x86-64 and ARM64) and Windows (x86-64 and ARM64, as a zip).</p>
 
     <h3>macOS and Linux</h3>
     <div class="cmd"><pre id="cmd2">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</pre><button class="copy" data-copy="cmd2">Copy</button></div>
@@ -178,6 +200,42 @@ wend &lt;PR URL&gt;</pre><p>Run it inside the repository's clone.</p></div>
           <kbd>a</kbd> <span>accept an ask &nbsp;<kbd>x</kbd> dismiss it</span>
           <kbd>A</kbd><span>discuss it with the agent</span>
           <kbd>F</kbd><span>finish and post</span>
+          <kbd>?</kbd><span>every command, searchable</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reference">
+    <h2>Commands and keys</h2>
+    <div class="grid">
+      <div class="card"><h3>Commands</h3>
+        <div class="keys">
+          <code>wend</code><span>review this branch: its open PR, or its commits</span>
+          <code>wend 771</code><span>a PR by number, or <code>wend &lt;PR URL&gt;</code></span>
+          <code>wend a..b</code><span>any commit range</span>
+          <code>wend doctor</code><span>check your setup</span>
+          <code>wend approve -pr 771</code><span>approve in one step, only when everything is read</span>
+          <code>wend bug</code><span>bundle logs for a bug report</span>
+          <code>wend cloud</code><span>tell us what a team version should do</span>
+          <code>wend telemetry</code><span>usage counts on, off or status</span>
+          <code>-plain</code><span>print the review plan instead of the screen</span>
+          <code>-no-llm</code><span>review without AI</span>
+        </div>
+      </div>
+      <div class="card"><h3>In the review</h3>
+        <div class="keys">
+          <kbd>← →</kbd><span>groups pane, code pane</span>
+          <kbd>↑ ↓</kbd><span>next group, or scroll and step through hunks</span>
+          <kbd>J K</kbd><span>next / previous group from anywhere</span>
+          <kbd>n N</kbd><span>next / previous AI question</span>
+          <kbd>space</kbd><span>mark a hunk read</span>
+          <kbd>o O</kbd><span>fold a hunk / every hunk</span>
+          <kbd>v</kbd><span>select lines; <kbd>c</kbd> comment, <kbd>y</kbd> copy</span>
+          <kbd>a x</kbd><span>accept / dismiss a question</span>
+          <kbd>A</kbd><span>ask or discuss; <kbd>ctrl+f</kbd> proposes a fix</span>
+          <kbd>F Y</kbd><span>finish / quick approve</span>
+          <kbd>,</kbd><span>settings with a live preview</span>
           <kbd>?</kbd><span>every command, searchable</span>
         </div>
       </div>
@@ -317,11 +375,18 @@ wend &lt;PR URL&gt;</pre><p>Run it inside the repository's clone.</p></div>
     ["Windows, x86-64", "wend_windows_amd64.zip"], ["Windows, ARM64", "wend_windows_arm64.zip"],
   ];
   const size = n => n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.round(n / 1e3) + " KB";
+  // "since" badges: a language that arrives in a release not yet published says so
+  const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number);
+    for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+  const markSince = (latest) => document.querySelectorAll(".since").forEach(el => {
+    if (!latest || newer(el.dataset.v, latest)) { el.textContent = "coming in v" + el.dataset.v; el.classList.add("soon"); }
+  });
   fetch(`https://api.github.com/repos/${repo}/releases/latest`)
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(rel => {
       const date = new Date(rel.published_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
       document.getElementById("ver").textContent = `Latest: ${rel.tag_name}, released ${date}. macOS and Linux.`;
+      markSince(rel.tag_name.replace(/^v/, ""));
       const assets = Object.fromEntries(rel.assets.map(a => [a.name, a]));
       let rows = "<table><tr><th>Platform</th><th>File</th><th>Size</th></tr>";
       for (const [label, name] of platforms) {
@@ -334,6 +399,7 @@ wend &lt;PR URL&gt;</pre><p>Run it inside the repository's clone.</p></div>
       document.getElementById("downloads").innerHTML = rows;
     })
     .catch(() => {
+      markSince("");
       document.getElementById("ver").textContent = "macOS and Linux. The first release is on its way.";
       document.getElementById("downloads").innerHTML = '<div class="note">No release is published yet. <a href="https://github.com/adesinah/wend-releases">Watch the repository</a> (Releases only) to hear when it is.</div>';
     });

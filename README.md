@@ -24,6 +24,19 @@ brew install adesinah/wend/wend
 
 Or download a build from [Releases](https://github.com/adesinah/wend-releases/releases) and check it against `checksums.txt`.
 
+## Languages
+
+wend groups any change, in any language. In these it also reads the code: which functions changed, who calls them and which tests cover them.
+
+| Language | Since |
+| --- | --- |
+| Go | v0.1.0 |
+| TypeScript and JavaScript | v0.2.0 |
+| Python | v0.2.0 |
+| Dart | v0.2.0 |
+
+Other languages are grouped file by file, with risk signals and the AI's explanations and questions. See the [download page](https://adesinah.github.io/wend-releases/#languages) for what each language covers.
+
 ## Get started
 
 You need `git`, the GitHub CLI logged in (`gh auth login`), and, for AI notes, Claude Code logged in or an Anthropic API key.
