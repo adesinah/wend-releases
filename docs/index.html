@@ -20,7 +20,7 @@
     --color-neutral-500: #9b9797; --color-neutral-600: #bab6b6; --color-neutral-700: #bab6b6; --color-neutral-800: #d7d3d3;
     --color-accent-100: #3a270d; --color-accent-200: #ffe3bf; --color-accent-300: #facb8d;
     --color-accent-700: #facb8d; --color-accent-800: #ffe3bf;
-    --term-bg: #161514;
+    --term-bg: #0d1117; /* wend's dark theme, as in the screens and the video */
     --font-heading: "Cormorant Garamond", Georgia, serif;
     --font-body: "IBM Plex Sans", system-ui, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -30,7 +30,7 @@
   }
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .ch { transition: none; } }
   body { margin: 0; background: var(--color-bg); color: var(--color-text); font: 17px/28px var(--font-body);
          text-wrap: pretty; -webkit-font-smoothing: antialiased; }
   a { color: var(--color-accent-700); text-decoration-color: var(--color-accent); text-underline-offset: 3px; }
@@ -113,22 +113,25 @@
   /* — how it saves time — */
   .how-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 56px; align-items: start; }
   ol.chapters { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-divider); }
-  ol.chapters li { border-bottom: 1px solid var(--color-divider); }
-  ol.chapters button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; padding: 20px 0 22px;
-                       display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px; }
-  ol.chapters button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  /* each chapter takes a stretch of the scroll; the one crossing the middle
+     of the window is active, and the sticky screen beside it shows its step */
+  ol.chapters li { border-bottom: 1px solid var(--color-divider); min-height: 62vh; display: flex; align-items: center; }
+  ol.chapters li:last-child { min-height: 50vh; }
+  .ch { width: 100%; padding: 28px 0 30px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px;
+        opacity: 0.42; transition: opacity 0.35s ease; }
+  li.on .ch { opacity: 1; }
   .ch-n { font: 30px/30px var(--font-heading); font-feature-settings: 'tnum' 1; color: var(--color-neutral-500); }
   .ch-kicker { display: block; font: 12px/14px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent-700); margin-bottom: 6px; }
   .ch-title { display: block; font: 500 25px/30px var(--font-heading); color: var(--color-neutral-700); }
-  .ch-more { display: none; }
+  .ch-more { display: block; }
   .ch-more p { margin-top: 12px; font-size: 15.5px; line-height: 26px; color: var(--color-neutral-800); }
   .ch-more p.saves { color: var(--color-text); }
   .saves b { font: 400 13px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-accent-700); margin-right: 4px; }
   li.on .ch-n { color: var(--color-accent); }
   li.on .ch-title { color: var(--color-text); }
-  li.on .ch-more { display: block; }
-  .screen-frame { position: sticky; top: 24px; }
-  .screen { background: var(--term-bg); color: #f8f4f4; border-radius: var(--radius-sm); overflow-x: auto; container-type: inline-size; }
+  .screen-frame { position: sticky; top: calc(50vh - 260px); }
+  @media (max-height: 640px) { .screen-frame { top: 16px; } }
+  .screen { background: var(--term-bg); color: #c9d1d9; border-radius: var(--radius-sm); overflow-x: auto; container-type: inline-size; }
   .screen pre { margin: 0; padding: 10px 12px; font-size: clamp(8px, calc((100cqw - 24px) / 60.4), 11.5px); line-height: 1.38; white-space: pre; }
   .screen pre[hidden] { display: none; }
   .screen-cap { display: flex; justify-content: space-between; gap: 16px; padding: 10px 4px 0; font-size: 13px; line-height: 18px; color: var(--color-neutral-700); }
@@ -208,7 +211,11 @@
     :root { --pad: 40px; }
     header.hero h1 { font-size: 68px; line-height: 72px; }
     .how-grid { grid-template-columns: minmax(0, 1fr); }
-    .screen-frame { position: static; order: -1; }
+    /* stacked: the screen stays pinned at the top while the chapters scroll under it */
+    .screen-frame { order: -1; top: 0; z-index: 2; margin: 0 calc(-1 * var(--pad)); padding: 10px var(--pad);
+                    background: var(--color-bg); border: 0; border-bottom: 1px solid var(--color-divider);
+                    border-radius: 0; box-shadow: none; }
+    ol.chapters li { min-height: 46vh; }
     .also { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
     .also > div:nth-child(2) { border-right: 0; padding-right: 0; }
     .also > div:nth-child(3) { padding-left: 0; }
@@ -288,190 +295,190 @@
     </div>
     <div class="how-grid">
       <ol class="chapters" id="chapters">
-        <li class="on"><button type="button" aria-controls="screen" data-shot="groups">
+        <li class="on"><div class="ch" data-shot="groups">
           <span class="ch-n">1</span>
           <span><span class="ch-kicker">Grouping</span><span class="ch-title">Read one idea at a time</span>
             <span class="ch-more"><p>GitHub shows a pull request file by file, in alphabetical order. wend reads the code instead: hunks that touch the same functions, or call each other, are read together; definitions come before the code that uses them; tests sit next to what they test. Here 19 files become 7 groups.</p>
             <p class="saves"><b>Saves you</b> rebuilding the change in your head while you jump between files.</p></span></span>
-        </button></li>
-        <li><button type="button" aria-controls="screen" data-shot="tier">
+        </div></li>
+        <li><div class="ch" data-shot="tier">
           <span class="ch-n">2</span>
           <span><span class="ch-kicker">Risk and tiers</span><span class="ch-title">Know how much care it needs before you start</span>
             <span class="ch-more"><p>Before you read a line, wend rates the whole change (here HIGH: two approvals) and every group in it, and says why. Group 6 is HIGH because it edits a CI workflow, which always needs a human by default, and build config is hard to roll back.</p>
             <p class="saves"><b>Saves you</b> reading a lockfile with the same care as the core change. Scrutinise the HIGH group; skim the LOW ones.</p></span></span>
-        </button></li>
-        <li><button type="button" aria-controls="screen" data-shot="hunks">
+        </div></li>
+        <li><div class="ch" data-shot="hunks">
           <span class="ch-n">3</span>
           <span><span class="ch-kicker">Hunks</span><span class="ch-title">Never read the same code twice</span>
             <span class="ch-more"><p>Mark a hunk read with <kbd class="k">space</kbd> and it folds away; the groups list and the header show what is left. Your marks follow each hunk's content, so when the author pushes again, only the hunks that changed come back.</p>
             <p class="saves"><b>Saves you</b> re-reading a whole pull request after every push.</p></span></span>
-        </button></li>
-        <li><button type="button" aria-controls="screen" data-shot="asks">
+        </div></li>
+        <li><div class="ch" data-shot="asks">
           <span class="ch-n">4</span>
           <span><span class="ch-kicker">Asks</span><span class="ch-title">Start from the questions worth asking</span>
             <span class="ch-more"><p>Each group arrives with a few questions, placed on the lines they are about and checked against the diff before you see them. Here wend noticed the new js test job needs Node but never sets it up. Accept a question and it becomes your comment; only what you accept is posted.</p>
             <p class="saves"><b>Saves you</b> hunting for problems from a blank page, and typing up the comments.</p></span></span>
-        </button></li>
-        <li><button type="button" aria-controls="screen" data-shot="discuss">
+        </div></li>
+        <li><div class="ch" data-shot="discuss">
           <span class="ch-n">5</span>
           <span><span class="ch-kicker">Discuss</span><span class="ch-title">Settle a doubt without leaving the review</span>
             <span class="ch-more"><p>Not sure a point holds? Discuss it with a read-only agent that searches the repository at the commit you are reviewing and answers with file and line. It runs on your own Claude Code or Codex. <kbd class="k">ctrl+r</kbd> checks the author's latest push; <kbd class="k">ctrl+f</kbd> proposes a fix as a GitHub suggestion.</p>
             <p class="saves"><b>Saves you</b> switching to your editor or another chat to check a hunch, and losing your place.</p></span></span>
-        </button></li>
+        </div></li>
       </ol>
 
       <figure class="frame screen-frame">
         <div class="screen" id="screen" role="img" aria-label="wend's review screen for the chosen step">
-<pre data-shot="groups"><span style="color:#facb8d;font-weight:700"> wend </span> <span style="color:#f8f3f3;font-weight:700">feat: add support for GOARCH=wasm and GO…</span>  <span style="color:#605d5d">━━━━━━━━━━</span><span style="color:#f8f3f3">  0 of 7 groups read</span><span style="color:#9b9797"> · </span><span style="color:#facb8d;font-weight:700">1 high-risk left</span> 
- <span style="color:#facb8d;font-weight:700">● HIGH risk</span><span style="color:#f8f3f3"> · needs 2 approvals</span><span style="color:#9b9797">   set by group 6 · No "How to revert" section in the PR description</span>
-<span style="color:#605d5d">──────────────────────────────┬─────────────────────────────────────────────────────────────────────</span>
-<span style="color:#9b9797"> GROUPS</span>              <span style="color:#9b9797">0/7 read </span><span style="color:#605d5d">│</span><span style="color:#facb8d;font-weight:700">● GROUP 1 OF 7</span>                                <span style="color:#9b9797">core · 3 hunks · 1 ask </span>
-<span style="color:#facb8d;font-weight:700">▸</span> <span style="color:#9b9797"> 1 </span><span style="color:#f8f3f3;font-weight:700">Add per-platform …</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span>                                                                     
-  <span style="color:#9b9797"> 2 </span><span style="color:#f8f3f3">Build no-op resiz…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3;font-weight:700">Add per-platform ttySupported constant</span>  <span style="color:#bab6b6">LOW</span>                         
-  <span style="color:#9b9797"> 3 </span><span style="color:#f8f3f3">Skip TTY open, fa…</span> <span style="color:#ffe3bf">MED </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">Adds a `ttySupported` constant next to `suspendSupported`. It is</span>    
-  <span style="color:#9b9797"> 4 </span><span style="color:#f8f3f3">Move exec test he…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">false on js/wasip1/wasip2 and true on unix and windows.</span>             
-  <span style="color:#9b9797"> 5 </span><span style="color:#f8f3f3">Import runtime fo…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">`tty_other.go` now also builds for js.</span>                              
-  <span style="color:#9b9797"> 6 </span><span style="color:#f8f3f3">Add wasm test and…</span> <span style="color:#facb8d;font-weight:700">HIGH</span>  <span style="color:#605d5d">│─────────────────────────────────────────────────────────────────────</span>
-  <span style="color:#9b9797"> 7 </span><span style="color:#f8f3f3">Drop legacy +buil…</span> <span style="color:#ffe3bf">MED </span>  <span style="color:#605d5d">│</span><span style="color:#c28d41;font-weight:700">▶ </span><span style="color:#9b9797">☐ ▾ </span><span style="color:#facb8d;font-weight:700">tty_other.go</span><span style="color:#9b9797">  lines 1-17</span>  <span style="color:#9b9797">semantic · tea.ttySupported, tea.su…</span> 
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">      -//go:build wasip1 || wasip2</span>                                  
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">    1 </span><span style="color:#ffe3bf">+//go:build js || wasip1 || wasip2</span>                            
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">╭───────────────────────────────────────────────────────────╮</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#e1ad66;font-weight:700">? question</span>                                                <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">This file builds for wasip2, but the new test and the</span>     <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">test exclusions only use `js || wasip1`. Does wasip2</span>      <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">still compile the test suite, for example `exec_test.go`</span>  <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">or `signals_test.go`?</span>                                     <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#9b9797">Why it matters: Build-tag sets don't match across files.</span>  <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#facb8d;font-weight:700">[a] accept</span>  <span style="color:#facb8d;font-weight:700">[x] dismiss</span>  <span style="color:#facb8d;font-weight:700">[A] discuss</span>                      <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">╰───────────────────────────────────────────────────────────╯</span>
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">    2 </span><span style="color:#f8f3f3"> </span>                                                             
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">    3 </span><span style="color:#f8f3f3"> package tea</span>                                                  
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">    4 </span><span style="color:#f8f3f3"> </span>                                                             
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">      -// initInput on WASI: there is no raw mode and no /dev/tty; …</span>
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">      -// runs with non-TTY (pipe) input, which Bubble Tea supports…</span>
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">    5 </span><span style="color:#ffe3bf">+// initInput on WebAssembly: there is no raw mode and no /de…</span>
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">    6 </span><span style="color:#ffe3bf">+// runs with non-TTY input (a pipe, or a JavaScript bridge),…</span>
- <span style="color:#facb8d;font-weight:700">space</span> <span style="color:#f8f3f3">mark read</span>   <span style="color:#facb8d;font-weight:700">o</span> <span style="color:#f8f3f3">fold</span>   <span style="color:#facb8d;font-weight:700">n</span> <span style="color:#f8f3f3">next ask</span>   <span style="color:#facb8d;font-weight:700">c</span> <span style="color:#f8f3f3">comment</span>   <span style="color:#facb8d;font-weight:700">A</span> <span style="color:#f8f3f3">ask agent</span>   <span style="color:#facb8d;font-weight:700">F</span> <span style="color:#f8f3f3">finish</span>   <span style="color:#facb8d;font-weight:700">?</span> <span style="color:#f8f3f3">commands</span></pre>
-<pre data-shot="tier" hidden><span style="color:#facb8d;font-weight:700"> wend </span> <span style="color:#f8f3f3;font-weight:700">feat: add support for GOARCH=wasm and GO…</span>  <span style="color:#605d5d">━━━━━━━━━━</span><span style="color:#f8f3f3">  0 of 7 groups read</span><span style="color:#9b9797"> · </span><span style="color:#facb8d;font-weight:700">1 high-risk left</span> 
- <span style="color:#facb8d;font-weight:700">● HIGH risk</span><span style="color:#f8f3f3"> · needs 2 approvals</span><span style="color:#9b9797">   set by group 6 · No "How to revert" section in the PR description</span>
-<span style="color:#605d5d">──────────────────────────────┬─────────────────────────────────────────────────────────────────────</span>
-<span style="color:#9b9797"> GROUPS</span>              <span style="color:#9b9797">0/7 read </span><span style="color:#605d5d">│</span><span style="color:#facb8d;font-weight:700">● GROUP 6 OF 7</span>                              <span style="color:#9b9797">config · 1 hunk · 2 asks </span>
-  <span style="color:#9b9797"> 1 </span><span style="color:#f8f3f3">Add per-platform …</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span>                                                                     
-  <span style="color:#9b9797"> 2 </span><span style="color:#f8f3f3">Build no-op resiz…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3;font-weight:700">Add wasm test and example-build CI jobs</span>  <span style="color:#facb8d;font-weight:700">HIGH</span>                       
-  <span style="color:#9b9797"> 3 </span><span style="color:#f8f3f3">Skip TTY open, fa…</span> <span style="color:#ffe3bf">MED </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">Adds two new jobs. One runs `go test` under wasip1 (wasmtime) and</span>   
-  <span style="color:#9b9797"> 4 </span><span style="color:#f8f3f3">Move exec test he…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">js (node). The other builds every example for both targets,</span>         
-  <span style="color:#9b9797"> 5 </span><span style="color:#f8f3f3">Import runtime fo…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">skipping any that depend on atotto/clipboard.</span>                       
-<span style="color:#facb8d;font-weight:700">▸</span> <span style="color:#9b9797"> 6 </span><span style="color:#f8f3f3;font-weight:700">Add wasm test and…</span> <span style="color:#facb8d;font-weight:700">HIGH</span>  <span style="color:#605d5d">│</span> <span style="color:#9b9797">Why HIGH: Always needs a human: .github/workflows/build.yml</span>         
-  <span style="color:#9b9797"> 7 </span><span style="color:#f8f3f3">Drop legacy +buil…</span> <span style="color:#ffe3bf">MED </span>  <span style="color:#605d5d">│</span> <span style="color:#9b9797">          (default rule .github/workflows/) · Config, build or</span>      
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">          schema change: hard to roll back · Many minor owners: no</span>  
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">          one wrote most of these files recently</span>                    
-                              <span style="color:#605d5d">│─────────────────────────────────────────────────────────────────────</span>
-                              <span style="color:#605d5d">│</span><span style="color:#c28d41;font-weight:700">▶ </span><span style="color:#9b9797">☐ ▾ </span><span style="color:#facb8d;font-weight:700">.github/workflows/build.yml</span><span style="color:#9b9797">  lines 18-87</span>                <span style="color:#9b9797">config</span> 
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   18 </span><span style="color:#f8f3f3">       go-version: ""</span>                                         
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   19 </span><span style="color:#f8f3f3">       go-version-file: ./examples/go.mod</span>                     
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   20 </span><span style="color:#f8f3f3">       working-directory: ./examples</span>                          
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   21 </span><span style="color:#ffe3bf">+</span>                                                             
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   22 </span><span style="color:#ffe3bf">+  test-wasm:</span>                                                 
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   23 </span><span style="color:#ffe3bf">+    runs-on: ubuntu-latest</span>                                   
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   24 </span><span style="color:#ffe3bf">+    strategy:</span>                                                
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   25 </span><span style="color:#ffe3bf">+      fail-fast: false</span>                                       
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   26 </span><span style="color:#ffe3bf">+      matrix:</span>                                                
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   27 </span><span style="color:#ffe3bf">+        target:</span>                                              
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   28 </span><span style="color:#ffe3bf">+          - { goos: wasip1, goarch: wasm }</span>                   
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   29 </span><span style="color:#ffe3bf">+          - { goos: js,     goarch: wasm }</span>                   
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   30 </span><span style="color:#ffe3bf">+    steps:</span>                                                   
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   31 </span><span style="color:#ffe3bf">+      - uses: actions/checkout@v7</span>                            
- <span style="color:#facb8d;font-weight:700">space</span> <span style="color:#f8f3f3">mark read</span>   <span style="color:#facb8d;font-weight:700">o</span> <span style="color:#f8f3f3">fold</span>   <span style="color:#facb8d;font-weight:700">n</span> <span style="color:#f8f3f3">next ask</span>   <span style="color:#facb8d;font-weight:700">c</span> <span style="color:#f8f3f3">comment</span>   <span style="color:#facb8d;font-weight:700">A</span> <span style="color:#f8f3f3">ask agent</span>   <span style="color:#facb8d;font-weight:700">F</span> <span style="color:#f8f3f3">finish</span>   <span style="color:#facb8d;font-weight:700">?</span> <span style="color:#f8f3f3">commands</span></pre>
-<pre data-shot="hunks" hidden><span style="color:#facb8d;font-weight:700"> wend </span> <span style="color:#f8f3f3;font-weight:700">feat: add support for GOARCH=wasm and GO…</span>  <span style="color:#605d5d">━━━━━━━━━━</span><span style="color:#f8f3f3">  0 of 7 groups read</span><span style="color:#9b9797"> · </span><span style="color:#facb8d;font-weight:700">1 high-risk left</span> 
- <span style="color:#facb8d;font-weight:700">● HIGH risk</span><span style="color:#f8f3f3"> · needs 2 approvals</span><span style="color:#9b9797">   set by group 6 · No "How to revert" section in the PR description</span>
-<span style="color:#605d5d">──────────────────────────────┬─────────────────────────────────────────────────────────────────────</span>
-<span style="color:#9b9797"> GROUPS</span>              <span style="color:#9b9797">0/7 read </span><span style="color:#605d5d">│</span><span style="color:#facb8d;font-weight:700">● GROUP 3 OF 7</span>                             <span style="color:#9b9797">caller · 6 hunks · 2 asks </span>
-  <span style="color:#9b9797"> 1 </span><span style="color:#f8f3f3">Add per-platform …</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span>                                                                     
-  <span style="color:#9b9797"> 2 </span><span style="color:#f8f3f3">Build no-op resiz…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3;font-weight:700">Skip TTY open, fall back size on wasm</span>  <span style="color:#ffe3bf">MED</span>                          
-<span style="color:#facb8d;font-weight:700">▸</span><span style="color:#9b9797">◐ 3 </span><span style="color:#f8f3f3;font-weight:700">Skip TTY open, fa…</span> <span style="color:#ffe3bf">MED </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">`Run` no longer tries `OpenTTY` when stdin isn't a terminal on</span>      
-  <span style="color:#9b9797"> 4 </span><span style="color:#f8f3f3">Move exec test he…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">wasm. For non-TTY output on wasm, it uses COLUMNS/LINES or the</span>      
-  <span style="color:#9b9797"> 5 </span><span style="color:#f8f3f3">Import runtime fo…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">defaults instead of 0x0. A new wasm-only test covers the size</span>       
-  <span style="color:#9b9797"> 6 </span><span style="color:#f8f3f3">Add wasm test and…</span> <span style="color:#facb8d;font-weight:700">HIGH</span>  <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">rules, and two native-only tests are skipped.</span>                       
-  <span style="color:#9b9797"> 7 </span><span style="color:#f8f3f3">Drop legacy +buil…</span> <span style="color:#ffe3bf">MED </span>  <span style="color:#605d5d">│</span> <span style="color:#9b9797">Why MED: Exported API changed: Run · Many minor owners: no one</span>      
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">         wrote most of these files recently</span>                         
-                              <span style="color:#605d5d">│─────────────────────────────────────────────────────────────────────</span>
-                              <span style="color:#605d5d">│</span>  <span style="color:#e1ad66">☑ </span><span style="color:#9b9797">▸ </span><span style="color:#facb8d;font-weight:700">tea.go</span><span style="color:#9b9797">  lines 1139-1146</span>               <span style="color:#9b9797">9 lines folded · o opens</span> 
-                              <span style="color:#605d5d">│</span>  <span style="color:#e1ad66">☑ </span><span style="color:#9b9797">▸ </span><span style="color:#facb8d;font-weight:700">tea.go</span><span style="color:#9b9797">  lines 1192-1201</span>              <span style="color:#9b9797">10 lines folded · o opens</span> 
-                              <span style="color:#605d5d">│</span>  <span style="color:#e1ad66">☑ </span><span style="color:#9b9797">▸ </span><span style="color:#facb8d;font-weight:700">tea.go</span><span style="color:#9b9797">  lines 7-25</span>                   <span style="color:#9b9797">19 lines folded · o opens</span> 
-                              <span style="color:#605d5d">│</span><span style="color:#c28d41;font-weight:700">▶ </span><span style="color:#9b9797">☐ ▾ </span><span style="color:#facb8d;font-weight:700">shutdown_input_test.go</span><span style="color:#9b9797">  lines 180-188</span>  <span style="color:#9b9797">test · tea.TestProgram…</span> 
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">  180 </span><span style="color:#f8f3f3"> func (inputShutdownModel) View() View { return NewView("read…</span>
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">  181 </span><span style="color:#f8f3f3"> </span>                                                             
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">  182 </span><span style="color:#f8f3f3"> func TestProgramCanceledInput(t *testing.T) {</span>                
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">  183 </span><span style="color:#ffe3bf">+    if runtime.GOARCH == "wasm" {</span>                            
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">╭───────────────────────────────────────────────────────────╮</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#9b9797">~ nit</span>                                                     <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">This skip checks `runtime.GOARCH`, while other files</span>      <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">exclude wasm with build tags or `ttySupported`. Using one</span> <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">style would be clearer.</span>                                   <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#9b9797">Why it matters: Consistency.</span>                              <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#facb8d;font-weight:700">[a] accept</span>  <span style="color:#facb8d;font-weight:700">[x] dismiss</span>  <span style="color:#facb8d;font-weight:700">[A] discuss</span>                      <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">╰───────────────────────────────────────────────────────────╯</span>
- <span style="color:#facb8d;font-weight:700">space</span> <span style="color:#f8f3f3">mark read</span>   <span style="color:#facb8d;font-weight:700">o</span> <span style="color:#f8f3f3">fold</span>   <span style="color:#facb8d;font-weight:700">n</span> <span style="color:#f8f3f3">next ask</span>   <span style="color:#facb8d;font-weight:700">c</span> <span style="color:#f8f3f3">comment</span>   <span style="color:#facb8d;font-weight:700">A</span> <span style="color:#f8f3f3">ask agent</span>   <span style="color:#facb8d;font-weight:700">F</span> <span style="color:#f8f3f3">finish</span>   <span style="color:#facb8d;font-weight:700">?</span> <span style="color:#f8f3f3">commands</span></pre>
-<pre data-shot="asks" hidden><span style="color:#facb8d;font-weight:700"> wend </span> <span style="color:#f8f3f3;font-weight:700">feat: add support for GOARCH=wasm and GO…</span>  <span style="color:#605d5d">━━━━━━━━━━</span><span style="color:#f8f3f3">  0 of 7 groups read</span><span style="color:#9b9797"> · </span><span style="color:#facb8d;font-weight:700">1 high-risk left</span> 
- <span style="color:#facb8d;font-weight:700">● HIGH risk</span><span style="color:#f8f3f3"> · needs 2 approvals</span><span style="color:#9b9797">   set by group 6 · No "How to revert" section in the PR description</span>
-<span style="color:#605d5d">──────────────────────────────┬─────────────────────────────────────────────────────────────────────</span>
-<span style="color:#9b9797"> GROUPS</span>              <span style="color:#9b9797">0/7 read </span><span style="color:#605d5d">│</span> <span style="color:#9b9797">   28 </span><span style="color:#ffe3bf">+          - { goos: wasip1, goarch: wasm }</span>                   
-  <span style="color:#9b9797"> 1 </span><span style="color:#f8f3f3">Add per-platform …</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span> <span style="color:#9b9797">   29 </span><span style="color:#ffe3bf">+          - { goos: js,     goarch: wasm }</span>                   
-  <span style="color:#9b9797"> 2 </span><span style="color:#f8f3f3">Build no-op resiz…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span> <span style="color:#9b9797">   30 </span><span style="color:#ffe3bf">+    steps:</span>                                                   
- <span style="color:#9b9797">◐ 3 </span><span style="color:#f8f3f3">Skip TTY open, fa…</span> <span style="color:#ffe3bf">MED </span>  <span style="color:#605d5d">│</span> <span style="color:#9b9797">   31 </span><span style="color:#ffe3bf">+      - uses: actions/checkout@v7</span>                            
-  <span style="color:#9b9797"> 4 </span><span style="color:#f8f3f3">Move exec test he…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span>        <span style="color:#605d5d">╭───────────────────────────────────────────────────────────╮</span>
-  <span style="color:#9b9797"> 5 </span><span style="color:#f8f3f3">Import runtime fo…</span> <span style="color:#bab6b6">LOW </span>  <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#e1ad66;font-weight:700">? question</span>                                                <span style="color:#605d5d">│</span>
-<span style="color:#facb8d;font-weight:700">▸</span> <span style="color:#9b9797"> 6 </span><span style="color:#f8f3f3;font-weight:700">Add wasm test and…</span> <span style="color:#facb8d;font-weight:700">HIGH</span>  <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">Do `actions/checkout@v7` and `actions/setup-go@v7` exist</span>  <span style="color:#605d5d">│</span>
-  <span style="color:#9b9797"> 7 </span><span style="color:#f8f3f3">Drop legacy +buil…</span> <span style="color:#ffe3bf">MED </span>  <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">and match the versions the other jobs use? A tag that</span>     <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#f8f3f3">doesn't exist fails the job.</span>                              <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#9b9797">Why it matters: I can't see the action versions used</span>      <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#9b9797">elsewhere in the workflow.</span>                                <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">│</span> <span style="color:#facb8d;font-weight:700">[a] accept</span>  <span style="color:#facb8d;font-weight:700">[x] dismiss</span>  <span style="color:#facb8d;font-weight:700">[A] discuss</span>                      <span style="color:#605d5d">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#605d5d">╰───────────────────────────────────────────────────────────╯</span>
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   32 </span><span style="color:#ffe3bf">+      - uses: actions/setup-go@v7</span>                            
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   33 </span><span style="color:#ffe3bf">+        with:</span>                                                
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   34 </span><span style="color:#ffe3bf">+          go-version-file: ./go.mod</span>                          
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   35 </span><span style="color:#ffe3bf">+          cache: true</span>                                        
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   36 </span><span style="color:#ffe3bf">+      - uses: bytecodealliance/actions/wasmtime/setup@v1</span>     
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   37 </span><span style="color:#ffe3bf">+        if: matrix.target.goos == 'wasip1'</span>                   
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   38 </span><span style="color:#ffe3bf">+      - name: Add Go's wasm exec wrappers to PATH</span>            
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   39 </span><span style="color:#ffe3bf">+        run: echo "$(go env GOROOT)/lib/wasm" &gt;&gt; "$GITHUB_PA…</span>
-                              <span style="color:#605d5d">│</span> <span style="color:#9b9797">   40 </span><span style="color:#ffe3bf">+      - name: Test on ${{ matrix.target.goos }}/${{ matrix.t…</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#c28d41">╭───────────────────────────────────────────────────────────╮</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#c28d41">│</span> <span style="color:#facb8d;font-weight:700">! concern</span>                                                 <span style="color:#c28d41">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#c28d41">│</span> <span style="color:#f8f3f3">The js target runs through `go_js_wasm_exec`, which needs</span> <span style="color:#c28d41">│</span>
-                              <span style="color:#605d5d">│</span>        <span style="color:#c28d41">│</span> <span style="color:#f8f3f3">Node, but the job has no setup-node step. It assumes Node</span> <span style="color:#c28d41">│</span>
- <span style="color:#facb8d;font-weight:700">space</span> <span style="color:#f8f3f3">mark read</span>   <span style="color:#facb8d;font-weight:700">a</span> <span style="color:#f8f3f3">accept</span>   <span style="color:#facb8d;font-weight:700">x</span> <span style="color:#f8f3f3">dismiss</span>   <span style="color:#facb8d;font-weight:700">n</span> <span style="color:#f8f3f3">next ask</span>   <span style="color:#facb8d;font-weight:700">c</span> <span style="color:#f8f3f3">comment</span>   <span style="color:#facb8d;font-weight:700">F</span> <span style="color:#f8f3f3">finish</span>   <span style="color:#facb8d;font-weight:700">?</span> <span style="color:#f8f3f3">commands</span></pre>
-<pre data-shot="discuss" hidden><span style="color:#9b9797"> wend  feat: add support for GOARCH=wasm and GO…  ━━━━━━━━━━  0 of 7 groups read · 1 high-risk left </span>
-<span style="color:#9b9797"> ● </span><span style="color:#c28d41">╭────────────────────────────────────────────────────────────────────────────────────────────╮</span><span style="color:#9b9797">ion</span>
-<span style="color:#9b9797">───</span><span style="color:#c28d41">│</span> <span style="color:#facb8d;font-weight:700">Discuss</span><span style="color:#9b9797"> · </span><span style="color:#facb8d;font-weight:700">! concern</span><span style="color:#9b9797"> · .github/workflows/build.yml:40</span>                             <span style="color:#9b9797">esc close</span> <span style="color:#c28d41">│</span><span style="color:#9b9797">───</span>
-<span style="color:#9b9797"> GR</span><span style="color:#c28d41">│</span> <span style="color:#605d5d">──────────────────────────────────────────────────────────────────────────────────────────</span> <span style="color:#c28d41">│</span><span style="color:#9b9797">   </span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span> <span style="color:#f8f3f3">The js target runs through `go_js_wasm_exec`, which needs Node, but the job has no setup-</span>  <span style="color:#c28d41">│</span><span style="color:#9b9797">   </span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span> <span style="color:#f8f3f3">node step. It assumes Node from the runner image is new enough for this Go version.</span>        <span style="color:#c28d41">│</span><span style="color:#9b9797">   </span>
-<span style="color:#9b9797"> ◐ </span><span style="color:#c28d41">│</span> <span style="color:#9b9797">Why it matters: The js test job depends on whatever the runner image happens to ship.</span>      <span style="color:#c28d41">│</span><span style="color:#9b9797">   </span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span> <span style="color:#605d5d">──────────────────────────────────────────────────────────────────────────────────────────</span> <span style="color:#c28d41">│</span><span style="color:#9b9797">──╮</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span> <span style="color:#facb8d;font-weight:700">You</span><span style="color:#9b9797">  00:38</span>                                                                                 <span style="color:#c28d41">│</span><span style="color:#9b9797">  │</span>
-<span style="color:#9b9797">▸  </span><span style="color:#c28d41">│</span>   <span style="color:#f8f3f3">Does this point hold? Check it against the code.</span>                                         <span style="color:#c28d41">│</span><span style="color:#9b9797">  │</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>                                                                                            <span style="color:#c28d41">│</span><span style="color:#9b9797">  │</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span> <span style="color:#e1ad66;font-weight:700">◆ Agent</span><span style="color:#9b9797">  claude-opus-5-5</span>                                                                   <span style="color:#c28d41">│</span><span style="color:#9b9797">  │</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>   <span style="color:#f8f3f3">The point is accurate, but the repository can't show whether it actually causes a</span>        <span style="color:#c28d41">│</span><span style="color:#9b9797">  │</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>   <span style="color:#f8f3f3">failure. The `test-wasm` job has no `setup-node` step (`.github/workflows/build.yml:30-</span>  <span style="color:#c28d41">│</span><span style="color:#9b9797">  │</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>   <span style="color:#f8f3f3">44`), and no workflow under `.github/` sets a `node-version`. So the js leg depends on</span>   <span style="color:#c28d41">│</span><span style="color:#9b9797">  │</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>   <span style="color:#f8f3f3">whatever `node` is installed on `ubuntu-latest`. It reaches it through</span>                   <span style="color:#c28d41">│</span><span style="color:#9b9797">──╯</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>   <span style="color:#f8f3f3">`go_js_wasm_exec`, which comes from the GOROOT `lib/wasm` directory added to PATH at</span>     <span style="color:#c28d41">│</span><span style="color:#9b9797">   </span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>   <span style="color:#f8f3f3">line 39. The Go version comes from `go.mod:5` (`go 1.26.0`). That Go version needs a</span>     <span style="color:#c28d41">│</span><span style="color:#9b9797">   </span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>   <span style="color:#f8f3f3">fairly recent Node, but the runner images currently ship Node 20 or newer, which should</span>  <span style="color:#c28d41">│</span><span style="color:#9b9797">   </span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>   <span style="color:#f8f3f3">be enough, so it probably works today. To settle it, check a CI run of the js matrix</span>     <span style="color:#c28d41">│</span><span style="color:#9b9797">   </span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>   <span style="color:#f8f3f3">leg, or pin Node with `actions/setup-node` so the job doesn't break when the runner</span>      <span style="color:#c28d41">│</span><span style="color:#9b9797">   </span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>   <span style="color:#f8f3f3">image changes.</span>                                                                           <span style="color:#c28d41">│</span><span style="color:#9b9797">   </span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>   <span style="color:#9b9797">Looked at: grep ^go |setup-node|node-version</span>                                             <span style="color:#c28d41">│</span><span style="color:#9b9797">   </span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>                                                                                            <span style="color:#c28d41">│</span><span style="color:#9b9797">PA…</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span>                                                                                            <span style="color:#c28d41">│</span><span style="color:#9b9797">.t…</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span> <span style="color:#605d5d">──────────────────────────────────────────────────────────────────────────────────────────</span> <span style="color:#c28d41">│</span><span style="color:#9b9797">──╮</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span> <span style="color:#facb8d;font-weight:700">› ▌</span><span style="color:#9b9797">Ask a follow-up…</span>                                                                        <span style="color:#c28d41">│</span><span style="color:#9b9797">  │</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">│</span> <span style="color:#9b9797">enter send · ctrl+f propose a fix · ctrl+a accept · ctrl+d dismiss · ctrl+k keep reply · …</span> <span style="color:#c28d41">│</span><span style="color:#9b9797">s │</span>
-<span style="color:#9b9797">   </span><span style="color:#c28d41">╰────────────────────────────────────────────────────────────────────────────────────────────╯</span><span style="color:#9b9797">e │</span>
-<span style="color:#9b9797"> space mark read   a accept   x dismiss   n next ask   c comment   F finish   ? commands            </span></pre>
+<pre data-shot="groups"><span style="color:#58a6ff;font-weight:700"> wend </span> <span style="color:#c9d1d9;font-weight:700">feat: add support for GOARCH=wasm and GO…</span>  <span style="color:#30363c">━━━━━━━━━━</span><span style="color:#c9d1d9">  0 of 7 groups read</span><span style="color:#6e7681"> · </span><span style="color:#f85149;font-weight:700">1 high-risk left</span> 
+ <span style="color:#f85149;font-weight:700">● HIGH risk</span><span style="color:#c9d1d9"> · needs 2 approvals</span><span style="color:#6e7681">   set by group 6 · No "How to revert" section in the PR description</span>
+<span style="color:#30363c">──────────────────────────────┬─────────────────────────────────────────────────────────────────────</span>
+<span style="color:#6e7681"> GROUPS</span>              <span style="color:#6e7681">0/7 read </span><span style="color:#30363c">│</span><span style="color:#58a6ff;font-weight:700">● GROUP 1 OF 7</span>                                <span style="color:#6e7681">core · 3 hunks · 1 ask </span>
+<span style="color:#58a6ff;font-weight:700">▸</span> <span style="color:#6e7681"> 1 </span><span style="color:#c9d1d9;font-weight:700">Add per-platform …</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span>                                                                     
+  <span style="color:#6e7681"> 2 </span><span style="color:#c9d1d9">Build no-op resiz…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9;font-weight:700">Add per-platform ttySupported constant</span>  <span style="color:#3fb950">LOW</span>                         
+  <span style="color:#6e7681"> 3 </span><span style="color:#c9d1d9">Skip TTY open, fa…</span> <span style="color:#d29922">MED </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9">Adds a `ttySupported` constant next to `suspendSupported`. It is</span>    
+  <span style="color:#6e7681"> 4 </span><span style="color:#c9d1d9">Move exec test he…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9">false on js/wasip1/wasip2 and true on unix and windows.</span>             
+  <span style="color:#6e7681"> 5 </span><span style="color:#c9d1d9">Import runtime fo…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9">`tty_other.go` now also builds for js.</span>                              
+  <span style="color:#6e7681"> 6 </span><span style="color:#c9d1d9">Add wasm test and…</span> <span style="color:#f85149;font-weight:700">HIGH</span>  <span style="color:#30363c">│─────────────────────────────────────────────────────────────────────</span>
+  <span style="color:#6e7681"> 7 </span><span style="color:#c9d1d9">Drop legacy +buil…</span> <span style="color:#d29922">MED </span>  <span style="color:#30363c">│</span><span style="color:#d29922;font-weight:700">▶ </span><span style="color:#6e7681">☐ ▾ </span><span style="color:#79c0ff;font-weight:700">tty_other.go</span><span style="color:#6e7681">  lines 1-17</span>  <span style="color:#6e7681">semantic · tea.ttySupported, tea.su…</span> 
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">      </span><span style="color:#f85149">-//go:build wasip1 || wasip2</span>                                  
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">    1 </span><span style="color:#3fb950">+//go:build js || wasip1 || wasip2</span>                            
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">╭───────────────────────────────────────────────────────────╮</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#79c0ff;font-weight:700">? question</span>                                                <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#c9d1d9">This file builds for wasip2, but the new test and the</span>     <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#c9d1d9">test exclusions only use `js || wasip1`. Does wasip2</span>      <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#c9d1d9">still compile the test suite, for example `exec_test.go`</span>  <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#c9d1d9">or `signals_test.go`?</span>                                     <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#6e7681">Why it matters: Build-tag sets don't match across files.</span>  <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#58a6ff;font-weight:700">[a] accept</span>  <span style="color:#58a6ff;font-weight:700">[x] dismiss</span>  <span style="color:#58a6ff;font-weight:700">[A] discuss</span>                      <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">╰───────────────────────────────────────────────────────────╯</span>
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">    2 </span><span style="color:#c9d1d9"> </span>                                                             
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">    3 </span><span style="color:#c9d1d9"> package tea</span>                                                  
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">    4 </span><span style="color:#c9d1d9"> </span>                                                             
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">      </span><span style="color:#f85149">-// initInput on WASI: there is no raw mode and no /dev/tty; …</span>
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">      </span><span style="color:#f85149">-// runs with non-TTY (pipe) input, which Bubble Tea supports…</span>
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">    5 </span><span style="color:#3fb950">+// initInput on WebAssembly: there is no raw mode and no /de…</span>
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">    6 </span><span style="color:#3fb950">+// runs with non-TTY input (a pipe, or a JavaScript bridge),…</span>
+ <span style="color:#58a6ff;font-weight:700">space</span> <span style="color:#c9d1d9">mark read</span>   <span style="color:#58a6ff;font-weight:700">o</span> <span style="color:#c9d1d9">fold</span>   <span style="color:#58a6ff;font-weight:700">n</span> <span style="color:#c9d1d9">next ask</span>   <span style="color:#58a6ff;font-weight:700">c</span> <span style="color:#c9d1d9">comment</span>   <span style="color:#58a6ff;font-weight:700">A</span> <span style="color:#c9d1d9">ask agent</span>   <span style="color:#58a6ff;font-weight:700">F</span> <span style="color:#c9d1d9">finish</span>   <span style="color:#58a6ff;font-weight:700">?</span> <span style="color:#c9d1d9">commands</span></pre>
+<pre data-shot="tier" hidden><span style="color:#58a6ff;font-weight:700"> wend </span> <span style="color:#c9d1d9;font-weight:700">feat: add support for GOARCH=wasm and GO…</span>  <span style="color:#30363c">━━━━━━━━━━</span><span style="color:#c9d1d9">  0 of 7 groups read</span><span style="color:#6e7681"> · </span><span style="color:#f85149;font-weight:700">1 high-risk left</span> 
+ <span style="color:#f85149;font-weight:700">● HIGH risk</span><span style="color:#c9d1d9"> · needs 2 approvals</span><span style="color:#6e7681">   set by group 6 · No "How to revert" section in the PR description</span>
+<span style="color:#30363c">──────────────────────────────┬─────────────────────────────────────────────────────────────────────</span>
+<span style="color:#6e7681"> GROUPS</span>              <span style="color:#6e7681">0/7 read </span><span style="color:#30363c">│</span><span style="color:#58a6ff;font-weight:700">● GROUP 6 OF 7</span>                              <span style="color:#6e7681">config · 1 hunk · 2 asks </span>
+  <span style="color:#6e7681"> 1 </span><span style="color:#c9d1d9">Add per-platform …</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span>                                                                     
+  <span style="color:#6e7681"> 2 </span><span style="color:#c9d1d9">Build no-op resiz…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9;font-weight:700">Add wasm test and example-build CI jobs</span>  <span style="color:#f85149;font-weight:700">HIGH</span>                       
+  <span style="color:#6e7681"> 3 </span><span style="color:#c9d1d9">Skip TTY open, fa…</span> <span style="color:#d29922">MED </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9">Adds two new jobs. One runs `go test` under wasip1 (wasmtime) and</span>   
+  <span style="color:#6e7681"> 4 </span><span style="color:#c9d1d9">Move exec test he…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9">js (node). The other builds every example for both targets,</span>         
+  <span style="color:#6e7681"> 5 </span><span style="color:#c9d1d9">Import runtime fo…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9">skipping any that depend on atotto/clipboard.</span>                       
+<span style="color:#58a6ff;font-weight:700">▸</span> <span style="color:#6e7681"> 6 </span><span style="color:#c9d1d9;font-weight:700">Add wasm test and…</span> <span style="color:#f85149;font-weight:700">HIGH</span>  <span style="color:#30363c">│</span> <span style="color:#6e7681">Why HIGH: Always needs a human: .github/workflows/build.yml</span>         
+  <span style="color:#6e7681"> 7 </span><span style="color:#c9d1d9">Drop legacy +buil…</span> <span style="color:#d29922">MED </span>  <span style="color:#30363c">│</span> <span style="color:#6e7681">          (default rule .github/workflows/) · Config, build or</span>      
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">          schema change: hard to roll back · Many minor owners: no</span>  
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">          one wrote most of these files recently</span>                    
+                              <span style="color:#30363c">│─────────────────────────────────────────────────────────────────────</span>
+                              <span style="color:#30363c">│</span><span style="color:#d29922;font-weight:700">▶ </span><span style="color:#6e7681">☐ ▾ </span><span style="color:#79c0ff;font-weight:700">.github/workflows/build.yml</span><span style="color:#6e7681">  lines 18-87</span>                <span style="color:#6e7681">config</span> 
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   18 </span><span style="color:#c9d1d9">       go-version: ""</span>                                         
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   19 </span><span style="color:#c9d1d9">       go-version-file: ./examples/go.mod</span>                     
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   20 </span><span style="color:#c9d1d9">       working-directory: ./examples</span>                          
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   21 </span><span style="color:#3fb950">+</span>                                                             
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   22 </span><span style="color:#3fb950">+  test-wasm:</span>                                                 
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   23 </span><span style="color:#3fb950">+    runs-on: ubuntu-latest</span>                                   
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   24 </span><span style="color:#3fb950">+    strategy:</span>                                                
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   25 </span><span style="color:#3fb950">+      fail-fast: false</span>                                       
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   26 </span><span style="color:#3fb950">+      matrix:</span>                                                
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   27 </span><span style="color:#3fb950">+        target:</span>                                              
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   28 </span><span style="color:#3fb950">+          - { goos: wasip1, goarch: wasm }</span>                   
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   29 </span><span style="color:#3fb950">+          - { goos: js,     goarch: wasm }</span>                   
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   30 </span><span style="color:#3fb950">+    steps:</span>                                                   
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   31 </span><span style="color:#3fb950">+      - uses: actions/checkout@v7</span>                            
+ <span style="color:#58a6ff;font-weight:700">space</span> <span style="color:#c9d1d9">mark read</span>   <span style="color:#58a6ff;font-weight:700">o</span> <span style="color:#c9d1d9">fold</span>   <span style="color:#58a6ff;font-weight:700">n</span> <span style="color:#c9d1d9">next ask</span>   <span style="color:#58a6ff;font-weight:700">c</span> <span style="color:#c9d1d9">comment</span>   <span style="color:#58a6ff;font-weight:700">A</span> <span style="color:#c9d1d9">ask agent</span>   <span style="color:#58a6ff;font-weight:700">F</span> <span style="color:#c9d1d9">finish</span>   <span style="color:#58a6ff;font-weight:700">?</span> <span style="color:#c9d1d9">commands</span></pre>
+<pre data-shot="hunks" hidden><span style="color:#58a6ff;font-weight:700"> wend </span> <span style="color:#c9d1d9;font-weight:700">feat: add support for GOARCH=wasm and GO…</span>  <span style="color:#30363c">━━━━━━━━━━</span><span style="color:#c9d1d9">  0 of 7 groups read</span><span style="color:#6e7681"> · </span><span style="color:#f85149;font-weight:700">1 high-risk left</span> 
+ <span style="color:#f85149;font-weight:700">● HIGH risk</span><span style="color:#c9d1d9"> · needs 2 approvals</span><span style="color:#6e7681">   set by group 6 · No "How to revert" section in the PR description</span>
+<span style="color:#30363c">──────────────────────────────┬─────────────────────────────────────────────────────────────────────</span>
+<span style="color:#6e7681"> GROUPS</span>              <span style="color:#6e7681">0/7 read </span><span style="color:#30363c">│</span><span style="color:#58a6ff;font-weight:700">● GROUP 3 OF 7</span>                             <span style="color:#6e7681">caller · 6 hunks · 2 asks </span>
+  <span style="color:#6e7681"> 1 </span><span style="color:#c9d1d9">Add per-platform …</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span>                                                                     
+  <span style="color:#6e7681"> 2 </span><span style="color:#c9d1d9">Build no-op resiz…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9;font-weight:700">Skip TTY open, fall back size on wasm</span>  <span style="color:#d29922">MED</span>                          
+<span style="color:#58a6ff;font-weight:700">▸</span><span style="color:#6e7681">◐ 3 </span><span style="color:#c9d1d9;font-weight:700">Skip TTY open, fa…</span> <span style="color:#d29922">MED </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9">`Run` no longer tries `OpenTTY` when stdin isn't a terminal on</span>      
+  <span style="color:#6e7681"> 4 </span><span style="color:#c9d1d9">Move exec test he…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9">wasm. For non-TTY output on wasm, it uses COLUMNS/LINES or the</span>      
+  <span style="color:#6e7681"> 5 </span><span style="color:#c9d1d9">Import runtime fo…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9">defaults instead of 0x0. A new wasm-only test covers the size</span>       
+  <span style="color:#6e7681"> 6 </span><span style="color:#c9d1d9">Add wasm test and…</span> <span style="color:#f85149;font-weight:700">HIGH</span>  <span style="color:#30363c">│</span> <span style="color:#c9d1d9">rules, and two native-only tests are skipped.</span>                       
+  <span style="color:#6e7681"> 7 </span><span style="color:#c9d1d9">Drop legacy +buil…</span> <span style="color:#d29922">MED </span>  <span style="color:#30363c">│</span> <span style="color:#6e7681">Why MED: Exported API changed: Run · Many minor owners: no one</span>      
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">         wrote most of these files recently</span>                         
+                              <span style="color:#30363c">│─────────────────────────────────────────────────────────────────────</span>
+                              <span style="color:#30363c">│</span>  <span style="color:#3fb950">☑ </span><span style="color:#6e7681">▸ </span><span style="color:#79c0ff;font-weight:700">tea.go</span><span style="color:#6e7681">  lines 1139-1146</span>               <span style="color:#6e7681">9 lines folded · o opens</span> 
+                              <span style="color:#30363c">│</span>  <span style="color:#3fb950">☑ </span><span style="color:#6e7681">▸ </span><span style="color:#79c0ff;font-weight:700">tea.go</span><span style="color:#6e7681">  lines 1192-1201</span>              <span style="color:#6e7681">10 lines folded · o opens</span> 
+                              <span style="color:#30363c">│</span>  <span style="color:#3fb950">☑ </span><span style="color:#6e7681">▸ </span><span style="color:#79c0ff;font-weight:700">tea.go</span><span style="color:#6e7681">  lines 7-25</span>                   <span style="color:#6e7681">19 lines folded · o opens</span> 
+                              <span style="color:#30363c">│</span><span style="color:#d29922;font-weight:700">▶ </span><span style="color:#6e7681">☐ ▾ </span><span style="color:#79c0ff;font-weight:700">shutdown_input_test.go</span><span style="color:#6e7681">  lines 180-188</span>  <span style="color:#6e7681">test · tea.TestProgram…</span> 
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">  180 </span><span style="color:#c9d1d9"> func (inputShutdownModel) View() View { return NewView("read…</span>
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">  181 </span><span style="color:#c9d1d9"> </span>                                                             
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">  182 </span><span style="color:#c9d1d9"> func TestProgramCanceledInput(t *testing.T) {</span>                
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">  183 </span><span style="color:#3fb950">+    if runtime.GOARCH == "wasm" {</span>                            
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">╭───────────────────────────────────────────────────────────╮</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#8b939e">~ nit</span>                                                     <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#c9d1d9">This skip checks `runtime.GOARCH`, while other files</span>      <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#c9d1d9">exclude wasm with build tags or `ttySupported`. Using one</span> <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#c9d1d9">style would be clearer.</span>                                   <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#6e7681">Why it matters: Consistency.</span>                              <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#58a6ff;font-weight:700">[a] accept</span>  <span style="color:#58a6ff;font-weight:700">[x] dismiss</span>  <span style="color:#58a6ff;font-weight:700">[A] discuss</span>                      <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">╰───────────────────────────────────────────────────────────╯</span>
+ <span style="color:#58a6ff;font-weight:700">space</span> <span style="color:#c9d1d9">mark read</span>   <span style="color:#58a6ff;font-weight:700">o</span> <span style="color:#c9d1d9">fold</span>   <span style="color:#58a6ff;font-weight:700">n</span> <span style="color:#c9d1d9">next ask</span>   <span style="color:#58a6ff;font-weight:700">c</span> <span style="color:#c9d1d9">comment</span>   <span style="color:#58a6ff;font-weight:700">A</span> <span style="color:#c9d1d9">ask agent</span>   <span style="color:#58a6ff;font-weight:700">F</span> <span style="color:#c9d1d9">finish</span>   <span style="color:#58a6ff;font-weight:700">?</span> <span style="color:#c9d1d9">commands</span></pre>
+<pre data-shot="asks" hidden><span style="color:#58a6ff;font-weight:700"> wend </span> <span style="color:#c9d1d9;font-weight:700">feat: add support for GOARCH=wasm and GO…</span>  <span style="color:#30363c">━━━━━━━━━━</span><span style="color:#c9d1d9">  0 of 7 groups read</span><span style="color:#6e7681"> · </span><span style="color:#f85149;font-weight:700">1 high-risk left</span> 
+ <span style="color:#f85149;font-weight:700">● HIGH risk</span><span style="color:#c9d1d9"> · needs 2 approvals</span><span style="color:#6e7681">   set by group 6 · No "How to revert" section in the PR description</span>
+<span style="color:#30363c">──────────────────────────────┬─────────────────────────────────────────────────────────────────────</span>
+<span style="color:#6e7681"> GROUPS</span>              <span style="color:#6e7681">0/7 read </span><span style="color:#30363c">│</span> <span style="color:#6e7681">   28 </span><span style="color:#3fb950">+          - { goos: wasip1, goarch: wasm }</span>                   
+  <span style="color:#6e7681"> 1 </span><span style="color:#c9d1d9">Add per-platform …</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span> <span style="color:#6e7681">   29 </span><span style="color:#3fb950">+          - { goos: js,     goarch: wasm }</span>                   
+  <span style="color:#6e7681"> 2 </span><span style="color:#c9d1d9">Build no-op resiz…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span> <span style="color:#6e7681">   30 </span><span style="color:#3fb950">+    steps:</span>                                                   
+ <span style="color:#6e7681">◐ 3 </span><span style="color:#c9d1d9">Skip TTY open, fa…</span> <span style="color:#d29922">MED </span>  <span style="color:#30363c">│</span> <span style="color:#6e7681">   31 </span><span style="color:#3fb950">+      - uses: actions/checkout@v7</span>                            
+  <span style="color:#6e7681"> 4 </span><span style="color:#c9d1d9">Move exec test he…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span>        <span style="color:#30363c">╭───────────────────────────────────────────────────────────╮</span>
+  <span style="color:#6e7681"> 5 </span><span style="color:#c9d1d9">Import runtime fo…</span> <span style="color:#3fb950">LOW </span>  <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#79c0ff;font-weight:700">? question</span>                                                <span style="color:#30363c">│</span>
+<span style="color:#58a6ff;font-weight:700">▸</span> <span style="color:#6e7681"> 6 </span><span style="color:#c9d1d9;font-weight:700">Add wasm test and…</span> <span style="color:#f85149;font-weight:700">HIGH</span>  <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#c9d1d9">Do `actions/checkout@v7` and `actions/setup-go@v7` exist</span>  <span style="color:#30363c">│</span>
+  <span style="color:#6e7681"> 7 </span><span style="color:#c9d1d9">Drop legacy +buil…</span> <span style="color:#d29922">MED </span>  <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#c9d1d9">and match the versions the other jobs use? A tag that</span>     <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#c9d1d9">doesn't exist fails the job.</span>                              <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#6e7681">Why it matters: I can't see the action versions used</span>      <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#6e7681">elsewhere in the workflow.</span>                                <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">│</span> <span style="color:#58a6ff;font-weight:700">[a] accept</span>  <span style="color:#58a6ff;font-weight:700">[x] dismiss</span>  <span style="color:#58a6ff;font-weight:700">[A] discuss</span>                      <span style="color:#30363c">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#30363c">╰───────────────────────────────────────────────────────────╯</span>
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   32 </span><span style="color:#3fb950">+      - uses: actions/setup-go@v7</span>                            
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   33 </span><span style="color:#3fb950">+        with:</span>                                                
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   34 </span><span style="color:#3fb950">+          go-version-file: ./go.mod</span>                          
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   35 </span><span style="color:#3fb950">+          cache: true</span>                                        
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   36 </span><span style="color:#3fb950">+      - uses: bytecodealliance/actions/wasmtime/setup@v1</span>     
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   37 </span><span style="color:#3fb950">+        if: matrix.target.goos == 'wasip1'</span>                   
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   38 </span><span style="color:#3fb950">+      - name: Add Go's wasm exec wrappers to PATH</span>            
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   39 </span><span style="color:#3fb950">+        run: echo "$(go env GOROOT)/lib/wasm" &gt;&gt; "$GITHUB_PA…</span>
+                              <span style="color:#30363c">│</span> <span style="color:#6e7681">   40 </span><span style="color:#3fb950">+      - name: Test on ${{ matrix.target.goos }}/${{ matrix.t…</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#d29922">╭───────────────────────────────────────────────────────────╮</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#d29922">│</span> <span style="color:#ff7b71;font-weight:700">! concern</span>                                                 <span style="color:#d29922">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#d29922">│</span> <span style="color:#c9d1d9">The js target runs through `go_js_wasm_exec`, which needs</span> <span style="color:#d29922">│</span>
+                              <span style="color:#30363c">│</span>        <span style="color:#d29922">│</span> <span style="color:#c9d1d9">Node, but the job has no setup-node step. It assumes Node</span> <span style="color:#d29922">│</span>
+ <span style="color:#58a6ff;font-weight:700">space</span> <span style="color:#c9d1d9">mark read</span>   <span style="color:#58a6ff;font-weight:700">a</span> <span style="color:#c9d1d9">accept</span>   <span style="color:#58a6ff;font-weight:700">x</span> <span style="color:#c9d1d9">dismiss</span>   <span style="color:#58a6ff;font-weight:700">n</span> <span style="color:#c9d1d9">next ask</span>   <span style="color:#58a6ff;font-weight:700">c</span> <span style="color:#c9d1d9">comment</span>   <span style="color:#58a6ff;font-weight:700">F</span> <span style="color:#c9d1d9">finish</span>   <span style="color:#58a6ff;font-weight:700">?</span> <span style="color:#c9d1d9">commands</span></pre>
+<pre data-shot="discuss" hidden><span style="color:#6e7681"> wend  feat: add support for GOARCH=wasm and GO…  ━━━━━━━━━━  0 of 7 groups read · 1 high-risk left </span>
+<span style="color:#6e7681"> ● </span><span style="color:#d29922">╭────────────────────────────────────────────────────────────────────────────────────────────╮</span><span style="color:#6e7681">ion</span>
+<span style="color:#6e7681">───</span><span style="color:#d29922">│</span> <span style="color:#58a6ff;font-weight:700">Discuss</span><span style="color:#6e7681"> · </span><span style="color:#ff7b71;font-weight:700">! concern</span><span style="color:#6e7681"> · .github/workflows/build.yml:40</span>                             <span style="color:#6e7681">esc close</span> <span style="color:#d29922">│</span><span style="color:#6e7681">───</span>
+<span style="color:#6e7681"> GR</span><span style="color:#d29922">│</span> <span style="color:#30363c">──────────────────────────────────────────────────────────────────────────────────────────</span> <span style="color:#d29922">│</span><span style="color:#6e7681">   </span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span> <span style="color:#c9d1d9">The js target runs through `go_js_wasm_exec`, which needs Node, but the job has no setup-</span>  <span style="color:#d29922">│</span><span style="color:#6e7681">   </span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span> <span style="color:#c9d1d9">node step. It assumes Node from the runner image is new enough for this Go version.</span>        <span style="color:#d29922">│</span><span style="color:#6e7681">   </span>
+<span style="color:#6e7681"> ◐ </span><span style="color:#d29922">│</span> <span style="color:#6e7681">Why it matters: The js test job depends on whatever the runner image happens to ship.</span>      <span style="color:#d29922">│</span><span style="color:#6e7681">   </span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span> <span style="color:#30363c">──────────────────────────────────────────────────────────────────────────────────────────</span> <span style="color:#d29922">│</span><span style="color:#6e7681">──╮</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span> <span style="color:#6e7681">↑ 1 more lines</span>                                                                             <span style="color:#d29922">│</span><span style="color:#6e7681">  │</span>
+<span style="color:#6e7681">▸  </span><span style="color:#d29922">│</span>                                                                                            <span style="color:#d29922">│</span><span style="color:#6e7681">  │</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span> <span style="color:#79c0ff;font-weight:700">◆ Agent</span><span style="color:#6e7681">  claude-opus-5-5</span>                                                                   <span style="color:#d29922">│</span><span style="color:#6e7681">  │</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#c9d1d9">The point is accurate, but its practical risk can't be settled from the repository. The</span>  <span style="color:#d29922">│</span><span style="color:#6e7681">  │</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#c9d1d9">js leg runs `go test` with `GOOS=js` (`.github/workflows/build.yml:42-44`). That uses</span>    <span style="color:#d29922">│</span><span style="color:#6e7681">  │</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#c9d1d9">`go_js_wasm_exec` from `$(go env GOROOT)/lib/wasm` (line 39), which shells out to</span>        <span style="color:#d29922">│</span><span style="color:#6e7681">  │</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#c9d1d9">`node`. No workflow file installs Node (no `setup-node` or `node` anywhere under</span>         <span style="color:#d29922">│</span><span style="color:#6e7681">  │</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#c9d1d9">`.github/workflows/`), so the job uses whatever `ubuntu-latest` ships.</span>                   <span style="color:#d29922">│</span><span style="color:#6e7681">──╯</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>                                                                                            <span style="color:#d29922">│</span><span style="color:#6e7681">   </span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#c9d1d9">The Go version comes from `go.mod:5` (`go 1.26.0`). Whether the image's Node is new</span>      <span style="color:#d29922">│</span><span style="color:#6e7681">   </span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#c9d1d9">enough depends on two things the repo doesn't show: the minimum Node version Go 1.26's</span>   <span style="color:#d29922">│</span><span style="color:#6e7681">   </span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#c9d1d9">`wasm_exec.js` needs, and the current runner image contents. Current Ubuntu images ship</span>  <span style="color:#d29922">│</span><span style="color:#6e7681">   </span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#c9d1d9">Node 20 or newer, so it probably works today, but a future image change could break it.</span>  <span style="color:#d29922">│</span><span style="color:#6e7681">   </span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#c9d1d9">Adding `actions/setup-node` with a pinned version, only when `matrix.target.goos ==</span>      <span style="color:#d29922">│</span><span style="color:#6e7681">   </span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#c9d1d9">'js'`, would remove the dependency.</span>                                                      <span style="color:#d29922">│</span><span style="color:#6e7681">   </span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>   <span style="color:#6e7681">Looked at: grep node|^go |toolchain</span>                                                      <span style="color:#d29922">│</span><span style="color:#6e7681">PA…</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span>                                                                                            <span style="color:#d29922">│</span><span style="color:#6e7681">.t…</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span> <span style="color:#30363c">──────────────────────────────────────────────────────────────────────────────────────────</span> <span style="color:#d29922">│</span><span style="color:#6e7681">──╮</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span> <span style="color:#58a6ff;font-weight:700">› ▌</span><span style="color:#6e7681">Ask a follow-up…</span>                                                                        <span style="color:#d29922">│</span><span style="color:#6e7681">  │</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">│</span> <span style="color:#6e7681">enter send · ctrl+f propose a fix · ctrl+a accept · ctrl+d dismiss · ctrl+k keep reply · …</span> <span style="color:#d29922">│</span><span style="color:#6e7681">s │</span>
+<span style="color:#6e7681">   </span><span style="color:#d29922">╰────────────────────────────────────────────────────────────────────────────────────────────╯</span><span style="color:#6e7681">e │</span>
+<span style="color:#6e7681"> space mark read   a accept   x dismiss   n next ask   c comment   F finish   ? commands            </span></pre>
         </div>
         <figcaption class="screen-cap"><span id="screenCap">1 · Grouping: Bubble Tea #1693</span><span id="screenCount">1 of 5</span></figcaption>
       </figure>
@@ -731,31 +738,34 @@ wend &lt;PR URL&gt;</pre>
   const video = document.getElementById("demoVideo");
   if (reducedMotion) { video.removeAttribute("autoplay"); video.pause(); }
 
-  // "How wend saves you time": five chapters, one real screen each; they advance
-  // every 8 seconds until the visitor picks one (never with reduced motion)
+  // "How wend saves you time": five chapters, one real screen each. As the
+  // visitor scrolls, the chapter crossing the middle of the window (or, when
+  // the screen is pinned on top, the middle of what is left) becomes active,
+  // and the screen shows its step.
   const items = [...document.querySelectorAll("#chapters li")];
   const shots = document.querySelectorAll("#screen pre[data-shot]");
-  let current = 0, touched = false;
+  let current = -1;
   const show = (i) => {
+    if (i === current) return;
     current = i;
-    items.forEach((li, k) => { li.classList.toggle("on", k === i); li.querySelector("button").setAttribute("aria-expanded", k === i); });
-    const name = items[i].querySelector("button").dataset.shot;
+    items.forEach((li, k) => li.classList.toggle("on", k === i));
+    const name = items[i].querySelector(".ch").dataset.shot;
     shots.forEach(p => p.hidden = p.dataset.shot !== name);
     document.getElementById("screenCap").textContent = `${i + 1} · ${items[i].querySelector(".ch-kicker").textContent}: Bubble Tea #1693`;
     document.getElementById("screenCount").textContent = `${i + 1} of ${items.length}`;
   };
-  const stacked = window.matchMedia("(max-width: 1080px)"); // the screen sits above the list
-  items.forEach((li, i) => li.querySelector("button").addEventListener("click", () => {
-    touched = true; show(i);
-    if (stacked.matches) document.getElementById("screen").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-  }));
-  show(0);
-  if (!reducedMotion) {
-    const how = document.getElementById("how");
-    let visible = false;
-    new IntersectionObserver(es => es.forEach(e => visible = e.isIntersecting), { threshold: 0.3 }).observe(how);
-    setInterval(() => { if (!touched && visible && !document.hidden) show((current + 1) % items.length); }, 8000);
-  }
+  const frame = document.querySelector(".screen-frame");
+  const stacked = window.matchMedia("(max-width: 1080px)");
+  const pick = () => {
+    const top = stacked.matches ? frame.getBoundingClientRect().bottom : 0; // below the pinned screen
+    const mid = top + (window.innerHeight - top) / 2;
+    let best = 0;
+    items.forEach((li, k) => { if (li.getBoundingClientRect().top <= mid) best = k; });
+    show(best);
+  };
+  window.addEventListener("scroll", pick, { passive: true }); // five rectangles: cheap enough on every event
+  window.addEventListener("resize", pick);
+  pick();
 
   // the latest release: version line, direct download links, and "since" marks
   // for a language that arrives in a release not yet published
