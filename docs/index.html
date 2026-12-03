@@ -147,7 +147,16 @@
   @media (max-height: 640px) { .screen-frame { top: 16px; } }
   .screen { background: var(--term-bg); color: #c9d1d9; border-radius: var(--radius-sm); overflow-x: auto; container-type: inline-size; }
   .screen pre { margin: 0; padding: 10px 12px; font-size: clamp(8px, calc((100cqw - 24px) / 60.4), 11.5px); line-height: 1.38; white-space: pre; }
-  .screen pre[hidden] { display: none; }
+  .screen pre[hidden], .screen img[hidden] { display: none; }
+  .screen img { display: block; width: 100%; height: auto; }
+  /* the two views: the same five steps in the terminal or the browser */
+  .view-tabs { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+  .view-tabs button { font: 500 14px/20px var(--font-body); color: var(--color-neutral-700); background: none; cursor: pointer;
+                      border: 1px solid transparent; border-radius: var(--radius-sm); padding: 5px 14px; }
+  .view-tabs button:hover { color: var(--color-text); }
+  .view-tabs button[aria-selected="true"] { color: var(--color-text); border-color: var(--color-divider); background: var(--color-surface); }
+  .view-tabs code { margin-left: auto; font: 13px var(--font-mono); color: var(--color-neutral-700); }
+  [data-view][hidden] { display: none; }
   .screen-cap { display: flex; justify-content: space-between; gap: 16px; padding: 10px 4px 0; font-size: 13px; line-height: 18px; color: var(--color-neutral-700); }
   .screen-cap span:last-child { font-feature-settings: 'tnum' 1; white-space: nowrap; }
 
@@ -327,7 +336,7 @@
         <li><div class="ch" data-shot="hunks">
           <span class="ch-n">3</span>
           <div><span class="ch-kicker">Hunks</span><span class="ch-title">Never read the same code twice</span>
-            <div class="ch-more"><p>Mark a hunk read with <kbd class="k">space</kbd> and it folds away; the groups list and the header show what is left. Your marks follow each hunk's content, so when the author pushes again, only the hunks that changed come back.</p>
+            <div class="ch-more"><p><span data-view="terminal">Mark a hunk read with <kbd class="k">space</kbd> and it folds away;</span><span data-view="web" hidden>Tick Viewed on a file (or press <kbd class="k">space</kbd>) and it folds away;</span> the groups list and the header show what is left. Your marks follow each hunk's content, so when the author pushes again, only the hunks that changed come back.</p>
             <p class="saves"><b>Saves you</b> re-reading a whole pull request after every push.</p></div></div>
         </div></li>
         <li><div class="ch" data-shot="asks">
@@ -339,13 +348,18 @@
         <li><div class="ch" data-shot="discuss">
           <span class="ch-n">5</span>
           <div><span class="ch-kicker">Discuss</span><span class="ch-title">Settle a doubt without leaving the review</span>
-            <div class="ch-more"><p>Not sure a point holds? Discuss it with a read-only agent that searches the repository at the commit you are reviewing and answers with file and line. It runs on your own Claude Code or Codex. <kbd class="k">ctrl+r</kbd> checks the author's latest push; <kbd class="k">ctrl+f</kbd> proposes a fix as a GitHub suggestion.</p>
+            <div class="ch-more"><p>Not sure a point holds? Discuss it with a read-only agent that searches the repository at the commit you are reviewing and answers with file and line. It runs on your own Claude Code or Codex. <span data-view="terminal"><kbd class="k">ctrl+r</kbd> checks the author's latest push; <kbd class="k">ctrl+f</kbd> proposes a fix as a GitHub suggestion.</span><span data-view="web" hidden>In the browser the conversation opens beside the code, answers stream in, and <i>Propose a fix</i> asks for the smallest change.</span></p>
             <p class="saves"><b>Saves you</b> switching to your editor or another chat to check a hunch, and losing your place.</p></div></div>
         </div></li>
       </ol>
 
       <figure class="frame screen-frame">
-        <div class="screen" id="screen" role="img" aria-label="wend's review screen for the chosen step">
+        <div class="view-tabs" role="tablist" aria-label="Where you review">
+          <button role="tab" id="tabWeb" data-pick="web" aria-selected="false" aria-controls="screen">Web</button>
+          <button role="tab" id="tabTerminal" data-pick="terminal" aria-selected="true" aria-controls="screen">Terminal</button>
+          <code id="viewCmd">wend 1693</code>
+        </div>
+        <div class="screen" id="screen" role="tabpanel" aria-label="wend's review screen for the chosen step">
 <pre data-shot="groups"><span style="color:#58a6ff;font-weight:700"> wend </span> <span style="color:#c9d1d9;font-weight:700">feat: add support for GOARCH=wasm and GO…</span>  <span style="color:#30363c">━━━━━━━━━━</span><span style="color:#c9d1d9">  0 of 7 groups read</span><span style="color:#6e7681"> · </span><span style="color:#f85149;font-weight:700">1 high-risk left</span> 
  <span style="color:#f85149;font-weight:700">● HIGH risk</span><span style="color:#c9d1d9"> · needs 2 approvals</span><span style="color:#6e7681">   set by group 6 · No "How to revert" section in the PR description</span>
 <span style="color:#30363c">──────────────────────────────┬─────────────────────────────────────────────────────────────────────</span>
@@ -496,6 +510,11 @@
 <span style="color:#6e7681">   </span><span style="color:#d29922">│</span> <span style="color:#6e7681">enter send · ctrl+f propose a fix · ctrl+a accept · ctrl+d dismiss · ctrl+k keep reply · …</span> <span style="color:#d29922">│</span><span style="color:#6e7681">s │</span>
 <span style="color:#6e7681">   </span><span style="color:#d29922">╰────────────────────────────────────────────────────────────────────────────────────────────╯</span><span style="color:#6e7681">e │</span>
 <span style="color:#6e7681"> space mark read   a accept   x dismiss   n next ask   c comment   F finish   ? commands            </span></pre>
+        <img data-shot="groups" data-view="web" src="wend-web-groups.webp" width="1600" height="1000" loading="lazy" alt="wend's web view: the seven groups in reading order, with the first group's files" hidden>
+<img data-shot="tier" data-view="web" src="wend-web-tier.webp" width="1600" height="1000" loading="lazy" alt="wend's web view: the HIGH-risk CI group and why it is HIGH" hidden>
+<img data-shot="hunks" data-view="web" src="wend-web-hunks.webp" width="1600" height="1000" loading="lazy" alt="wend's web view: three files marked Viewed and folded away" hidden>
+<img data-shot="asks" data-view="web" src="wend-web-asks.webp" width="1600" height="1000" loading="lazy" alt="wend's web view: questions placed on the workflow lines they are about" hidden>
+<img data-shot="discuss" data-view="web" src="wend-web-discuss.webp" width="1600" height="1000" loading="lazy" alt="wend's web view: Discuss beside the code, with the agent's answer" hidden>
         </div>
         <figcaption class="screen-cap"><span id="screenCap">1 · Grouping: Bubble Tea #1693</span><span id="screenCount">1 of 5</span></figcaption>
       </figure>
@@ -759,19 +778,36 @@ wend &lt;PR URL&gt;</pre>
   // visitor scrolls, the chapter crossing the middle of the window (or, when
   // the screen is pinned on top, the middle of what is left) becomes active,
   // and the screen shows its step.
+  // The tabs above the screen pick the view, terminal or web: its captures,
+  // and the few lines of chapter text that differ between them.
   const items = [...document.querySelectorAll("#chapters li")];
-  const shots = document.querySelectorAll("#screen pre[data-shot]");
-  let current = -1;
-  const show = (i) => {
-    if (i === current) return;
+  const shots = document.querySelectorAll("#screen [data-shot]");
+  const tabs = document.querySelectorAll(".view-tabs [data-pick]");
+  let current = -1, view = "terminal";
+  const show = (i, force) => {
+    if (i === current && !force) return;
     current = i;
     items.forEach((li, k) => li.classList.toggle("on", k === i));
     const name = items[i].querySelector(".ch").dataset.shot;
-    shots.forEach(p => p.hidden = p.dataset.shot !== name);
+    shots.forEach(p => p.hidden = p.dataset.shot !== name || (p.dataset.view || "terminal") !== view);
     document.getElementById("screenCap").textContent = `${i + 1} · ${items[i].querySelector(".ch-kicker").textContent}: Bubble Tea #1693`;
     document.getElementById("screenCount").textContent = `${i + 1} of ${items.length}`;
-    document.getElementById("screen").setAttribute("aria-label", `wend's review screen, step ${i + 1}: ${items[i].querySelector(".ch-title").textContent}`);
+    document.getElementById("screen").setAttribute("aria-label", `wend's ${view === "web" ? "web view" : "review screen"}, step ${i + 1}: ${items[i].querySelector(".ch-title").textContent}`);
   };
+  const pickView = (v) => {
+    view = v;
+    tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.pick === v)));
+    document.querySelectorAll("#chapters [data-view]").forEach(el => el.hidden = el.dataset.view !== v);
+    document.getElementById("viewCmd").textContent = v === "web" ? "wend 1693 -web" : "wend 1693";
+    if (v === "web") document.querySelectorAll('#screen img[loading="lazy"]').forEach(img => img.loading = "eager"); // the next steps are ready when scrolled to
+    show(Math.max(current, 0), true);
+  };
+  tabs.forEach(t => t.addEventListener("click", () => pickView(t.dataset.pick)));
+  document.querySelector(".view-tabs").addEventListener("keydown", (e) => { // arrow keys move between the tabs
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const next = [...tabs].find(t => t.getAttribute("aria-selected") !== "true");
+    next.focus(); pickView(next.dataset.pick);
+  });
   const frame = document.querySelector(".screen-frame");
   const stacked = window.matchMedia("(max-width: 1080px)");
   const pick = () => {
