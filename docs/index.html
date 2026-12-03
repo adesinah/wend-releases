@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wend · review code faster, in the order it makes sense</title>
 <meta name="description" content="wend turns a pull request into a guided review in your terminal: changes grouped and in reading order, the risk of each part, and the questions worth asking, so you spend your attention where it is needed.">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
@@ -27,6 +27,19 @@
     --radius-sm: 2px; --radius-md: 4px;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
     --pad: 72px;
+  }
+  /* light: the Classical system's own light tokens (the design's v2), for
+     visitors whose system is set to light; the terminal stays dark */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --color-bg: #f3f2f2; --color-surface: #eae9e9; --color-text: #201f1d;
+      --color-divider: color-mix(in srgb, #201f1d 16%, transparent);
+      --color-accent: #b68235;
+      --color-neutral-500: #9b9797; --color-neutral-600: #7d7979; --color-neutral-700: #605d5d; --color-neutral-800: #444141;
+      --color-accent-100: #fff3e4; --color-accent-200: #ffe3bf; --color-accent-300: #facb8d;
+      --color-accent-700: #7d5411; --color-accent-800: #5a3b0a;
+      --shadow-sm: 0 1px 2px color-mix(in srgb, #2d2b2b 14%, transparent);
+    }
   }
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -115,7 +128,7 @@
   ol.chapters { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-divider); }
   /* each chapter takes a stretch of the scroll; the one crossing the middle
      of the window is active, and the sticky screen beside it shows its step */
-  ol.chapters li { border-bottom: 1px solid var(--color-divider); min-height: 62vh; display: flex; align-items: center; }
+  ol.chapters li { border-bottom: 1px solid var(--color-divider); min-height: 62vh; }
   ol.chapters li:last-child { min-height: 50vh; }
   .ch { width: 100%; padding: 28px 0 30px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px;
         opacity: 0.42; transition: opacity 0.35s ease; }
