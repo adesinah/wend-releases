@@ -109,6 +109,8 @@
   header.hero .kicker { display: block; margin-bottom: 28px; }
   header.hero h1 { font-weight: 600; font-size: 76px; line-height: 82px; letter-spacing: -0.035em; margin-left: -4px; max-width: 1000px; }
   header.hero h1 span { display: block; }
+  /* the line under the headline: what the AI runs on */
+  .h1-sub { margin: 20px 0 0; font: 500 30px/38px var(--font-heading); letter-spacing: -0.02em; color: var(--color-neutral-700); max-width: 1000px; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; margin-top: 48px; align-items: start; }
   .hero-grid p.lead { font-size: 18px; line-height: 30px; }
   .install-box { display: flex; align-items: stretch; border: 1px solid var(--color-accent); border-radius: var(--radius-md); overflow: hidden; }
@@ -239,6 +241,7 @@
   @media (max-width: 1080px) {
     :root { --pad: 40px; }
     header.hero h1 { font-size: 60px; line-height: 66px; }
+    .h1-sub { font-size: 25px; line-height: 32px; }
     .how-grid { grid-template-columns: minmax(0, 1fr); }
     /* stacked: the screen stays pinned at the top while the chapters scroll under it */
     .screen-frame { order: -1; top: 0; z-index: 2; margin: 0 calc(-1 * var(--pad)); padding: 10px var(--pad);
@@ -256,6 +259,7 @@
     nav.top a.link { display: none; }
     header.hero { padding-top: 56px; padding-bottom: 56px; }
     header.hero h1 { font-size: clamp(40px, 11vw, 56px); line-height: 1.06; }
+    .h1-sub { font-size: 20px; line-height: 28px; margin-top: 14px; }
     .hero-grid, .sec-head, #teams { grid-template-columns: minmax(0, 1fr); gap: 24px; }
     .sec { padding-top: 56px; padding-bottom: 56px; }
     .sec-head { margin-bottom: 32px; }
@@ -286,6 +290,7 @@
   <header class="hero">
     <span class="kicker">Private beta · free while it lasts</span>
     <h1><span>Review code faster,</span> <span>in the order it makes sense.</span></h1>
+    <p class="h1-sub">Powered by the coding agent you already use: Claude Code or Codex.</p>
     <div class="hero-grid">
       <p class="lead">wend turns a pull request into a guided review in your terminal, or in your browser. It groups the changes that belong together, puts them in reading order, and tells you how much care each part needs and which questions are worth asking. You spend your attention where the change needs it, then post your review to GitHub.</p>
       <div class="hero-side">
