@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wend · review code faster, in the order it makes sense</title>
-<meta name="description" content="wend turns a pull request into a guided review in your terminal: changes grouped and in reading order, the risk of each part, and the questions worth asking, so you spend your attention where it is needed.">
+<meta name="description" content="wend turns a pull request into a guided review in your terminal or your browser: changes grouped and in reading order, the risk of each part, and the questions worth asking, so you spend your attention where it is needed.">
 <meta name="color-scheme" content="dark light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -287,7 +287,7 @@
     <span class="kicker">Private beta · free while it lasts</span>
     <h1><span>Review code faster,</span> <span>in the order it makes sense.</span></h1>
     <div class="hero-grid">
-      <p class="lead">wend turns a pull request into a guided review in your terminal. It groups the changes that belong together, puts them in reading order, and tells you how much care each part needs and which questions are worth asking. You spend your attention where the change needs it, then post your review to GitHub.</p>
+      <p class="lead">wend turns a pull request into a guided review in your terminal, or in your browser. It groups the changes that belong together, puts them in reading order, and tells you how much care each part needs and which questions are worth asking. You spend your attention where the change needs it, then post your review to GitHub.</p>
       <div class="hero-side">
         <div class="install-box">
           <code id="installCmd">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</code>
@@ -609,7 +609,8 @@ brew install adesinah/wend/wend</pre>
         <h3 class="h3">Open a review</h3>
         <pre class="code">wend          <span class="c"># this branch</span>
 wend 771      <span class="c"># a PR by number</span>
-wend &lt;PR URL&gt;</pre>
+wend &lt;PR URL&gt;
+wend 771 -web <span class="c"># the same review, in your browser</span></pre>
         <p class="body2">Run it inside the repository's clone.</p>
       </div>
       <div>
@@ -635,6 +636,7 @@ wend &lt;PR URL&gt;</pre>
         <div class="rows cmds">
           <div><code>wend</code><span>review this branch: its open PR, or its commits</span></div>
           <div><code>wend 771</code><span>a PR by number, or wend &lt;PR URL&gt;</span></div>
+          <div><code>wend 771 -web</code><span>the review in your browser, served from your machine</span></div>
           <div><code>wend a..b</code><span>any commit range</span></div>
           <div><code>wend doctor</code><span>check your setup</span></div>
           <div><code>wend approve -pr 771</code><span>approve in one step, only when everything is read</span></div>
@@ -695,7 +697,6 @@ wend &lt;PR URL&gt;</pre>
           <legend>Which would your team use?</legend>
           <div class="chips">
             <label><input type="checkbox" name="features" value="github_bot"><span>wend as a bot on GitHub</span></label>
-            <label><input type="checkbox" name="features" value="browser_review"><span>Reviews in the browser</span></label>
             <label><input type="checkbox" name="features" value="managed_ai"><span>Managed AI, no keys</span></label>
             <label><input type="checkbox" name="features" value="team_dashboards"><span>Team dashboards and coverage</span></label>
             <label><input type="checkbox" name="features" value="enforced_rules"><span>Enforced rules and approval tiers</span></label>
@@ -873,7 +874,7 @@ wend &lt;PR URL&gt;</pre>
     err.textContent = ""; btn.disabled = true; btn.textContent = "Sending…";
     const props = { features, other: "", team_size: d.get("team_size") || "", would_pay: d.get("would_pay") || "",
                     price: "", wants_call: false, has_email: !!email, from, form: "v3" };
-    for (const x of ["github_bot", "browser_review", "managed_ai", "team_dashboards", "enforced_rules", "sso"]) props["wants_" + x] = features.includes(x);
+    for (const x of ["github_bot", "managed_ai", "team_dashboards", "enforced_rules", "sso"]) props["wants_" + x] = features.includes(x);
     if (email) { props.$set = { email }; } else { props.$process_person_profile = false; }
     const body = { api_key: POSTHOG.key, event: "cloud_interest", distinct_id: email || ("anon-" + crypto.randomUUID()), properties: props };
     try {
