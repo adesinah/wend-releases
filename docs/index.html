@@ -8,12 +8,13 @@
 <meta name="color-scheme" content="dark light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..700&display=swap">
 <style>
-  /* Design: "wend Landing v3 Dark", built on the Classical design system:
-     Cormorant Garamond headings, IBM Plex for body and code, hairline rules,
-     and gold used as stroke rather than fill. The grounds, surfaces, text
-     and rules are GitHub's own, dark or light, as in wend's web view. */
+  /* Design: "wend Landing v3", hairline rules and gold used as stroke
+     rather than fill, in GitHub's own type and colours: Mona Sans for
+     headings and text (GitHub's typeface), GitHub's monospace for code,
+     and its grounds, surfaces, text and rules, dark or light, as in wend's
+     web view. */
   :root {
     --color-bg: #0d1117; --color-surface: #151b23; --color-text: #f0f6fc;
     --color-divider: #3d444d;
@@ -22,9 +23,9 @@
     --color-accent-100: #3a270d;
     --color-accent-700: #facb8d; --color-accent-800: #ffe3bf;
     --term-bg: #0d1117; /* wend's dark theme, as in the screens and the video */
-    --font-heading: "Cormorant Garamond", Georgia, serif;
-    --font-body: "IBM Plex Sans", system-ui, sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    --font-heading: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --font-body: var(--font-heading);
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
     --radius-sm: 2px; --radius-md: 4px;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
     --pad: 72px;
@@ -79,9 +80,9 @@
   .sec { padding: 88px var(--pad); }
   .sec.ruled { border-top: 1px solid var(--color-divider); }
   .sec-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: end; margin-bottom: 48px; }
-  .sec-head h2, h2.big { font-weight: 400; font-size: 52px; line-height: 56px; }
+  .sec-head h2, h2.big { font-weight: 600; font-size: 44px; line-height: 50px; letter-spacing: -0.02em; }
   .sec-head p { font-size: 16px; line-height: 26px; color: var(--color-neutral-700); }
-  h3.h3 { font-weight: 500; font-size: 25px; line-height: 30px; }
+  h3.h3 { font-weight: 600; font-size: 21px; line-height: 28px; letter-spacing: -0.01em; }
   .table { width: 100%; border-collapse: collapse; }
   .table th { text-align: left; font: 500 11px/1.4 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase;
               color: color-mix(in srgb, var(--color-text) 60%, transparent); padding: 9px; border-bottom: 1px solid var(--color-divider); }
@@ -98,7 +99,7 @@
 
   /* — nav — */
   nav.top { display: flex; align-items: center; gap: 28px; padding: 22px var(--pad); border-bottom: 1px solid var(--color-divider); }
-  .logo { font: 500 30px/1 var(--font-heading); letter-spacing: -0.01em; margin-right: auto; color: var(--color-text); text-decoration: none; }
+  .logo { font: 650 26px/1 var(--font-heading); letter-spacing: -0.03em; margin-right: auto; color: var(--color-text); text-decoration: none; }
   .logo span { color: var(--color-accent); }
   nav.top a.link { color: var(--color-text); text-decoration: none; font-size: 15px; }
   nav.top a.link:hover { color: var(--color-accent-700); }
@@ -106,7 +107,7 @@
   /* — hero — */
   header.hero { padding: 104px var(--pad) 88px; }
   header.hero .kicker { display: block; margin-bottom: 28px; }
-  header.hero h1 { font-weight: 400; font-size: 88px; line-height: 92px; letter-spacing: -0.012em; margin-left: -4px; max-width: 1000px; }
+  header.hero h1 { font-weight: 600; font-size: 76px; line-height: 82px; letter-spacing: -0.035em; margin-left: -4px; max-width: 1000px; }
   header.hero h1 span { display: block; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; margin-top: 48px; align-items: start; }
   .hero-grid p.lead { font-size: 18px; line-height: 30px; }
@@ -136,9 +137,9 @@
   .ch { width: 100%; padding: 28px 0 30px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px;
         opacity: 0.42; transition: opacity 0.35s ease; }
   li.on .ch { opacity: 1; }
-  .ch-n { font: 30px/30px var(--font-heading); font-feature-settings: 'tnum' 1; color: var(--color-neutral-500); }
+  .ch-n { font: 500 26px/30px var(--font-heading); font-feature-settings: 'tnum' 1; color: var(--color-neutral-500); }
   .ch-kicker { display: block; font: 12px/14px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent-700); margin-bottom: 6px; }
-  .ch-title { display: block; font: 500 25px/30px var(--font-heading); color: var(--color-neutral-700); }
+  .ch-title { display: block; font: 600 22px/28px var(--font-heading); letter-spacing: -0.01em; color: var(--color-neutral-700); }
   .ch-more p { margin-top: 12px; font-size: 15.5px; line-height: 26px; color: var(--color-neutral-800); }
   .ch-more p.saves { color: var(--color-text); }
   .saves b { font: 400 13px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-accent-700); margin-right: 4px; }
@@ -171,7 +172,7 @@
 
   /* — languages — */
   td.to { font-size: 15px; line-height: 24px; }
-  .lang-name { font: 500 21px/1.3 var(--font-heading); }
+  .lang-name { font: 600 19px/1.3 var(--font-heading); letter-spacing: -0.01em; }
   .lang-ext { display: block; font-size: 13px; color: var(--color-neutral-700); }
   .since { font-feature-settings: 'tnum' 1; font-size: 14px; white-space: nowrap; }
   .since.soon { color: var(--color-accent-700); }
@@ -190,7 +191,7 @@
   /* — get started — */
   .three.steps { gap: 48px; }
   .three.steps > div { display: flex; flex-direction: column; gap: 14px; }
-  .step-n { font: 64px/56px var(--font-heading); font-feature-settings: 'tnum' 1; color: var(--color-neutral-800); }
+  .step-n { font: 500 56px/56px var(--font-heading); letter-spacing: -0.03em; font-feature-settings: 'tnum' 1; color: var(--color-neutral-800); }
   .step-n.first { color: var(--color-accent); }
 
   /* — commands — */
@@ -203,7 +204,7 @@
   .form-box { border: 1px solid var(--color-divider); border-radius: var(--radius-md); padding: 32px; display: flex; flex-direction: column; gap: 28px; }
   #teamsForm { display: flex; flex-direction: column; gap: 28px; }
   .form-box fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .form-box legend { font: 500 22px/1.2 var(--font-heading); padding: 0; margin-bottom: 12px; }
+  .form-box legend { font: 600 20px/1.2 var(--font-heading); letter-spacing: -0.01em; padding: 0; margin-bottom: 12px; }
   .form-box legend small { font: 400 14px var(--font-body); color: var(--color-neutral-700); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips label, .seg label { cursor: pointer; }
@@ -226,7 +227,7 @@
   .send-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .err { color: var(--color-accent-700); font-size: 14px; }
   .done { display: none; flex-direction: column; gap: 20px; }
-  .done strong { font: 400 32px/36px var(--font-heading); }
+  .done strong { font: 600 28px/34px var(--font-heading); letter-spacing: -0.02em; }
 
   /* — feedback, footer — */
   #feedback { padding-bottom: 72px; gap: 48px; }
@@ -237,7 +238,7 @@
   /* — narrower screens — */
   @media (max-width: 1080px) {
     :root { --pad: 40px; }
-    header.hero h1 { font-size: 68px; line-height: 72px; }
+    header.hero h1 { font-size: 60px; line-height: 66px; }
     .how-grid { grid-template-columns: minmax(0, 1fr); }
     /* stacked: the screen stays pinned at the top while the chapters scroll under it */
     .screen-frame { order: -1; top: 0; z-index: 2; margin: 0 calc(-1 * var(--pad)); padding: 10px var(--pad);
