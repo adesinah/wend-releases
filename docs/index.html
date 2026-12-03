@@ -18,7 +18,7 @@
     --color-divider: color-mix(in srgb, #f3f2f2 16%, transparent);
     --color-accent: #c28d41;
     --color-neutral-500: #9b9797; --color-neutral-600: #bab6b6; --color-neutral-700: #bab6b6; --color-neutral-800: #d7d3d3;
-    --color-accent-100: #3a270d; --color-accent-200: #ffe3bf; --color-accent-300: #facb8d;
+    --color-accent-100: #3a270d;
     --color-accent-700: #facb8d; --color-accent-800: #ffe3bf;
     --term-bg: #0d1117; /* wend's dark theme, as in the screens and the video */
     --font-heading: "Cormorant Garamond", Georgia, serif;
@@ -36,7 +36,7 @@
       --color-divider: color-mix(in srgb, #201f1d 16%, transparent);
       --color-accent: #b68235;
       --color-neutral-500: #9b9797; --color-neutral-600: #7d7979; --color-neutral-700: #605d5d; --color-neutral-800: #444141;
-      --color-accent-100: #fff3e4; --color-accent-200: #ffe3bf; --color-accent-300: #facb8d;
+      --color-accent-100: #fff3e4;
       --color-accent-700: #7d5411; --color-accent-800: #5a3b0a;
       --shadow-sm: 0 1px 2px color-mix(in srgb, #2d2b2b 14%, transparent);
     }
@@ -76,6 +76,7 @@
   .frame { margin: 0; padding: 10px; background: var(--color-surface); border: 1px solid var(--color-divider);
            border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
   .sec { padding: 88px var(--pad); }
+  .sec.ruled { border-top: 1px solid var(--color-divider); }
   .sec-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; align-items: end; margin-bottom: 48px; }
   .sec-head h2, h2.big { font-weight: 400; font-size: 52px; line-height: 56px; }
   .sec-head p { font-size: 16px; line-height: 26px; color: var(--color-neutral-700); }
@@ -92,11 +93,12 @@
   .rows span { color: var(--color-neutral-800); }
   .cmds > div { grid-template-columns: 200px minmax(0, 1fr); }
   .keys > div { grid-template-columns: 90px minmax(0, 1fr); }
+  .short > div { grid-template-columns: 64px minmax(0, 1fr); }
 
   /* — nav — */
   nav.top { display: flex; align-items: center; gap: 28px; padding: 22px var(--pad); border-bottom: 1px solid var(--color-divider); }
   .logo { font: 500 30px/1 var(--font-heading); letter-spacing: -0.01em; margin-right: auto; color: var(--color-text); text-decoration: none; }
-  .logo span, .dot { color: var(--color-accent); }
+  .logo span { color: var(--color-accent); }
   nav.top a.link { color: var(--color-text); text-decoration: none; font-size: 15px; }
   nav.top a.link:hover { color: var(--color-accent-700); }
 
@@ -136,7 +138,6 @@
   .ch-n { font: 30px/30px var(--font-heading); font-feature-settings: 'tnum' 1; color: var(--color-neutral-500); }
   .ch-kicker { display: block; font: 12px/14px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent-700); margin-bottom: 6px; }
   .ch-title { display: block; font: 500 25px/30px var(--font-heading); color: var(--color-neutral-700); }
-  .ch-more { display: block; }
   .ch-more p { margin-top: 12px; font-size: 15.5px; line-height: 26px; color: var(--color-neutral-800); }
   .ch-more p.saves { color: var(--color-text); }
   .saves b { font: 400 13px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-accent-700); margin-right: 4px; }
@@ -158,6 +159,7 @@
   .also h3 { margin-bottom: 14px; }
 
   /* — languages — */
+  td.to { font-size: 15px; line-height: 24px; }
   .lang-name { font: 500 21px/1.3 var(--font-heading); }
   .lang-ext { display: block; font-size: 13px; color: var(--color-neutral-700); }
   .since { font-feature-settings: 'tnum' 1; font-size: 14px; white-space: nowrap; }
@@ -168,6 +170,7 @@
   .three.ruled > div { display: flex; flex-direction: column; gap: 14px; padding: 0 32px; border-right: 1px solid var(--color-divider); }
   .three.ruled > div:first-child { padding-left: 0; }
   .three.ruled > div:last-child { padding-right: 0; border-right: 0; }
+  .downloads { border-top: 1px solid var(--color-divider); }
   .downloads a { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-divider);
                  text-decoration: none; color: var(--color-text); font-size: 15px; }
   .downloads a:hover { color: var(--color-accent-700); }
@@ -187,8 +190,9 @@
   #teams { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; }
   #teams h2 { margin-bottom: 20px; }
   .form-box { border: 1px solid var(--color-divider); border-radius: var(--radius-md); padding: 32px; display: flex; flex-direction: column; gap: 28px; }
+  #teamsForm { display: flex; flex-direction: column; gap: 28px; }
   .form-box fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .form-box legend, .form-box .q { font: 500 22px/1.2 var(--font-heading); padding: 0; margin-bottom: 12px; }
+  .form-box legend { font: 500 22px/1.2 var(--font-heading); padding: 0; margin-bottom: 12px; }
   .form-box legend small { font: 400 14px var(--font-body); color: var(--color-neutral-700); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips label, .seg label { cursor: pointer; }
@@ -310,33 +314,33 @@
       <ol class="chapters" id="chapters">
         <li class="on"><div class="ch" data-shot="groups">
           <span class="ch-n">1</span>
-          <span><span class="ch-kicker">Grouping</span><span class="ch-title">Read one idea at a time</span>
-            <span class="ch-more"><p>GitHub shows a pull request file by file, in alphabetical order. wend reads the code instead: hunks that touch the same functions, or call each other, are read together; definitions come before the code that uses them; tests sit next to what they test. Here 19 files become 7 groups.</p>
-            <p class="saves"><b>Saves you</b> rebuilding the change in your head while you jump between files.</p></span></span>
+          <div><span class="ch-kicker">Grouping</span><span class="ch-title">Read one idea at a time</span>
+            <div class="ch-more"><p>GitHub shows a pull request file by file, in alphabetical order. wend reads the code instead: hunks that touch the same functions, or call each other, are read together; definitions come before the code that uses them; tests sit next to what they test. Here 19 files become 7 groups.</p>
+            <p class="saves"><b>Saves you</b> rebuilding the change in your head while you jump between files.</p></div></div>
         </div></li>
         <li><div class="ch" data-shot="tier">
           <span class="ch-n">2</span>
-          <span><span class="ch-kicker">Risk and tiers</span><span class="ch-title">Know how much care it needs before you start</span>
-            <span class="ch-more"><p>Before you read a line, wend rates the whole change (here HIGH: two approvals) and every group in it, and says why. Group 6 is HIGH because it edits a CI workflow, which always needs a human by default, and build config is hard to roll back.</p>
-            <p class="saves"><b>Saves you</b> reading a lockfile with the same care as the core change. Scrutinise the HIGH group; skim the LOW ones.</p></span></span>
+          <div><span class="ch-kicker">Risk and tiers</span><span class="ch-title">Know how much care it needs before you start</span>
+            <div class="ch-more"><p>Before you read a line, wend rates the whole change (here HIGH: two approvals) and every group in it, and says why. Group 6 is HIGH because it edits a CI workflow, which always needs a human by default, and build config is hard to roll back.</p>
+            <p class="saves"><b>Saves you</b> reading a lockfile with the same care as the core change. Scrutinise the HIGH group; skim the LOW ones.</p></div></div>
         </div></li>
         <li><div class="ch" data-shot="hunks">
           <span class="ch-n">3</span>
-          <span><span class="ch-kicker">Hunks</span><span class="ch-title">Never read the same code twice</span>
-            <span class="ch-more"><p>Mark a hunk read with <kbd class="k">space</kbd> and it folds away; the groups list and the header show what is left. Your marks follow each hunk's content, so when the author pushes again, only the hunks that changed come back.</p>
-            <p class="saves"><b>Saves you</b> re-reading a whole pull request after every push.</p></span></span>
+          <div><span class="ch-kicker">Hunks</span><span class="ch-title">Never read the same code twice</span>
+            <div class="ch-more"><p>Mark a hunk read with <kbd class="k">space</kbd> and it folds away; the groups list and the header show what is left. Your marks follow each hunk's content, so when the author pushes again, only the hunks that changed come back.</p>
+            <p class="saves"><b>Saves you</b> re-reading a whole pull request after every push.</p></div></div>
         </div></li>
         <li><div class="ch" data-shot="asks">
           <span class="ch-n">4</span>
-          <span><span class="ch-kicker">Asks</span><span class="ch-title">Start from the questions worth asking</span>
-            <span class="ch-more"><p>Each group arrives with a few questions, placed on the lines they are about and checked against the diff before you see them. Here wend noticed the new js test job needs Node but never sets it up. Accept a question and it becomes your comment; only what you accept is posted.</p>
-            <p class="saves"><b>Saves you</b> hunting for problems from a blank page, and typing up the comments.</p></span></span>
+          <div><span class="ch-kicker">Asks</span><span class="ch-title">Start from the questions worth asking</span>
+            <div class="ch-more"><p>Each group arrives with a few questions, placed on the lines they are about and checked against the diff before you see them. Here wend noticed the new js test job needs Node but never sets it up. Accept a question and it becomes your comment; only what you accept is posted.</p>
+            <p class="saves"><b>Saves you</b> hunting for problems from a blank page, and typing up the comments.</p></div></div>
         </div></li>
         <li><div class="ch" data-shot="discuss">
           <span class="ch-n">5</span>
-          <span><span class="ch-kicker">Discuss</span><span class="ch-title">Settle a doubt without leaving the review</span>
-            <span class="ch-more"><p>Not sure a point holds? Discuss it with a read-only agent that searches the repository at the commit you are reviewing and answers with file and line. It runs on your own Claude Code or Codex. <kbd class="k">ctrl+r</kbd> checks the author's latest push; <kbd class="k">ctrl+f</kbd> proposes a fix as a GitHub suggestion.</p>
-            <p class="saves"><b>Saves you</b> switching to your editor or another chat to check a hunch, and losing your place.</p></span></span>
+          <div><span class="ch-kicker">Discuss</span><span class="ch-title">Settle a doubt without leaving the review</span>
+            <div class="ch-more"><p>Not sure a point holds? Discuss it with a read-only agent that searches the repository at the commit you are reviewing and answers with file and line. It runs on your own Claude Code or Codex. <kbd class="k">ctrl+r</kbd> checks the author's latest push; <kbd class="k">ctrl+f</kbd> proposes a fix as a GitHub suggestion.</p>
+            <p class="saves"><b>Saves you</b> switching to your editor or another chat to check a hunch, and losing your place.</p></div></div>
         </div></li>
       </ol>
 
@@ -533,7 +537,7 @@
     <p class="hint" style="margin-top: 20px; font-size: 14px">Generated code, lock files, vendored packages and build output are recognised and folded away as “skim” in every language.</p>
   </section>
 
-  <section id="install" class="sec" style="border-top: 1px solid var(--color-divider)">
+  <section id="install" class="sec" ruled">
     <div class="sec-head">
       <h2>Install</h2>
       <p>One binary, no runtime. macOS (Apple silicon and Intel), Linux (x86-64 and ARM64) and Windows (x86-64 and ARM64).</p>
@@ -553,7 +557,7 @@ brew install adesinah/wend/wend</pre>
       </div>
       <div>
         <h3 class="h3">Direct downloads</h3>
-        <div class="downloads rows" id="downloads" style="display: block">
+        <div class="downloads" id="downloads">
           <a href="https://github.com/adesinah/wend-releases/releases/latest" data-file="wend_darwin_arm64.tar.gz"><span>macOS</span><span>Apple silicon</span></a>
           <a href="https://github.com/adesinah/wend-releases/releases/latest" data-file="wend_darwin_amd64.tar.gz"><span>macOS</span><span>Intel</span></a>
           <a href="https://github.com/adesinah/wend-releases/releases/latest" data-file="wend_linux_amd64.tar.gz"><span>Linux</span><span>x86-64</span></a>
@@ -566,7 +570,7 @@ brew install adesinah/wend/wend</pre>
     </div>
   </section>
 
-  <section id="start" class="sec" style="border-top: 1px solid var(--color-divider)">
+  <section id="start" class="sec" ruled">
     <div class="sec-head">
       <h2>Get started</h2>
       <p>You need <code>git</code>, the <a href="https://cli.github.com">GitHub CLI</a> logged in, and for AI notes, Claude Code or Codex (or an Anthropic API key). wend works without AI too: <code>wend -no-llm</code>.</p>
@@ -589,19 +593,19 @@ wend &lt;PR URL&gt;</pre>
       <div>
         <span class="step-n">3</span>
         <h3 class="h3">Read, decide, finish</h3>
-        <div class="rows">
-          <div style="grid-template-columns: 64px minmax(0, 1fr)"><kbd>space</kbd><span>mark a hunk read</span></div>
-          <div style="grid-template-columns: 64px minmax(0, 1fr)"><kbd>a</kbd><span>accept an ask</span></div>
-          <div style="grid-template-columns: 64px minmax(0, 1fr)"><kbd>x</kbd><span>dismiss it</span></div>
-          <div style="grid-template-columns: 64px minmax(0, 1fr)"><kbd>A</kbd><span>discuss it with the agent</span></div>
-          <div style="grid-template-columns: 64px minmax(0, 1fr)"><kbd>F</kbd><span>finish and post</span></div>
-          <div style="grid-template-columns: 64px minmax(0, 1fr)"><kbd>?</kbd><span>every command, searchable</span></div>
+        <div class="rows short">
+          <div><kbd>space</kbd><span>mark a hunk read</span></div>
+          <div><kbd>a</kbd><span>accept an ask</span></div>
+          <div><kbd>x</kbd><span>dismiss it</span></div>
+          <div><kbd>A</kbd><span>discuss it with the agent</span></div>
+          <div><kbd>F</kbd><span>finish and post</span></div>
+          <div><kbd>?</kbd><span>every command, searchable</span></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="sec" style="border-top: 1px solid var(--color-divider)">
+  <section class="sec" ruled">
     <h2 class="big" style="margin-bottom: 40px">Commands and keys</h2>
     <div class="two">
       <div>
@@ -641,7 +645,7 @@ wend &lt;PR URL&gt;</pre>
     </div>
   </section>
 
-  <section id="privacy" class="sec" style="border-top: 1px solid var(--color-divider)">
+  <section id="privacy" class="sec" ruled">
     <div class="sec-head" style="margin-bottom: 40px">
       <h2>What leaves your machine</h2>
       <p>wend runs on your computer and has no servers of its own. Here is everything it sends, and where.</p>
@@ -649,22 +653,22 @@ wend &lt;PR URL&gt;</pre>
     <table class="table wide">
       <thead><tr><th style="width: 26%">To</th><th>What</th><th style="width: 28%">When</th></tr></thead>
       <tbody>
-        <tr><td style="font-size: 15px; line-height: 24px">Your coding agent's provider, on your own login (Anthropic via Claude Code, OpenAI via Codex), or Anthropic via your API key</td><td class="body2">The change being reviewed: diff excerpts, the PR description, your <code>REVIEW.md</code>, and files the agent opens to answer your questions.</td><td class="body2">When AI notes are on (the default), and when you ask or discuss. <code>-no-llm</code> turns them off.</td></tr>
-        <tr><td style="font-size: 15px; line-height: 24px">GitHub, through your <code>gh</code> login</td><td class="body2">Reads the PR. Posts your review, with only the comments and asks you accepted.</td><td class="body2">Reading: when you open a PR. Posting: only when you finish and confirm the preview.</td></tr>
-        <tr><td style="font-size: 15px; line-height: 24px">PostHog (usage counts)</td><td class="body2">Anonymous counts under a random install id: timings, how much was read, asks accepted or dismissed, size buckets, languages, version, OS. Never code, names, comments or prompts.</td><td class="body2">Only if you say yes when wend first asks. <code>wend telemetry off</code> or <code>DO_NOT_TRACK=1</code> stops it.</td></tr>
-        <tr><td style="font-size: 15px; line-height: 24px">PostHog (the teams form)</td><td class="body2">Only what you type into the form.</td><td class="body2">Only when you press Send. No tracking script, no cookies.</td></tr>
-        <tr><td style="font-size: 15px; line-height: 24px">Nobody</td><td class="body2">Session logs and crash reports, kept in <code>~/.local/state/wend</code>. They never hold code.</td><td class="body2">Shared only when you run <code>wend bug</code> yourself.</td></tr>
+        <tr><td class="to">Your coding agent's provider, on your own login (Anthropic via Claude Code, OpenAI via Codex), or Anthropic via your API key</td><td class="body2">The change being reviewed: diff excerpts, the PR description, your <code>REVIEW.md</code>, and files the agent opens to answer your questions.</td><td class="body2">When AI notes are on (the default), and when you ask or discuss. <code>-no-llm</code> turns them off.</td></tr>
+        <tr><td class="to">GitHub, through your <code>gh</code> login</td><td class="body2">Reads the PR. Posts your review, with only the comments and asks you accepted.</td><td class="body2">Reading: when you open a PR. Posting: only when you finish and confirm the preview.</td></tr>
+        <tr><td class="to">PostHog (usage counts)</td><td class="body2">Anonymous counts under a random install id: timings, how much was read, asks accepted or dismissed, size buckets, languages, version, OS. Never code, names, comments or prompts.</td><td class="body2">Only if you say yes when wend first asks. <code>wend telemetry off</code> or <code>DO_NOT_TRACK=1</code> stops it.</td></tr>
+        <tr><td class="to">PostHog (the teams form)</td><td class="body2">Only what you type into the form.</td><td class="body2">Only when you press Send. No tracking script, no cookies.</td></tr>
+        <tr><td class="to">Nobody</td><td class="body2">Session logs and crash reports, kept in <code>~/.local/state/wend</code>. They never hold code.</td><td class="body2">Shared only when you run <code>wend bug</code> yourself.</td></tr>
       </tbody>
     </table>
   </section>
 
-  <section id="teams" class="sec" style="border-top: 1px solid var(--color-divider)">
+  <section id="teams" class="sec" ruled">
     <div>
       <h2 class="big">wend for teams</h2>
       <p class="body2" style="font-size: 16px; line-height: 26px">We are deciding what a hosted wend for teams should do. Tell us what your team would use. It takes thirty seconds, and only the email is personal (and optional).</p>
     </div>
     <div class="form-box">
-      <form id="teamsForm" style="display: flex; flex-direction: column; gap: 28px">
+      <form id="teamsForm">
         <fieldset>
           <legend>Which would your team use?</legend>
           <div class="chips">
@@ -709,12 +713,12 @@ wend &lt;PR URL&gt;</pre>
       <div class="done" id="teamsDone">
         <strong>Thank you. We read every answer.</strong>
         <p class="body2">Happy to talk it through? Pick a time that suits you.</p>
-        <a class="btn btn-secondary" id="bookLink" href="https://cal.com/adesina/quick-chat" target="_blank" rel="noopener" style="align-self: flex-start">Book a time on Cal.com</a>
+        <a class="btn btn-secondary" href="https://cal.com/adesina/quick-chat" target="_blank" rel="noopener" style="align-self: flex-start">Book a time on Cal.com</a>
       </div>
     </div>
   </section>
 
-  <section id="feedback" class="sec three" style="border-top: 1px solid var(--color-divider)">
+  <section id="feedback" class="sec three" ruled">
     <div>
       <span class="kicker">Something went wrong</span>
       <pre class="code">wend bug "what happened"</pre>
@@ -766,6 +770,7 @@ wend &lt;PR URL&gt;</pre>
     shots.forEach(p => p.hidden = p.dataset.shot !== name);
     document.getElementById("screenCap").textContent = `${i + 1} · ${items[i].querySelector(".ch-kicker").textContent}: Bubble Tea #1693`;
     document.getElementById("screenCount").textContent = `${i + 1} of ${items.length}`;
+    document.getElementById("screen").setAttribute("aria-label", `wend's review screen, step ${i + 1}: ${items[i].querySelector(".ch-title").textContent}`);
   };
   const frame = document.querySelector(".screen-frame");
   const stacked = window.matchMedia("(max-width: 1080px)");
