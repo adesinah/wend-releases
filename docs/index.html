@@ -562,7 +562,7 @@
     <div class="also">
       <div><h3 class="h3">Propose a fix</h3><p class="body2">In a discussion, <kbd class="k">ctrl+f</kbd> asks the agent for the smallest fix, shown as a diff. Keep it as a GitHub suggestion the author applies in one click, or copy it as a patch. The agent never edits your code.</p></div>
       <div><h3 class="h3">Runs on the agent you already use</h3><p class="body2">Notes, questions and discussions run on your own <a href="https://claude.com/claude-code">Claude Code</a> or <a href="https://github.com/openai/codex">Codex</a> (new in v0.2.1), read-only and on your own plan. Without one, wend uses an Anthropic API key. Reopening a review takes about a second.</p></div>
-      <div><h3 class="h3">Keyboard first, mouse welcome</h3><p class="body2">A searchable command palette (<kbd class="k">?</kbd>), folding, line selection, comments, themes with a live preview, and clicks on everything.</p></div>
+      <div><h3 class="h3">Review from your phone</h3><p class="body2">With the Rex terminal's iPhone app, <kbd class="k">P</kbd> opens the review in your phone's browser (new in v0.4.0). Your terminal and your phone stay in step. Both views have a phone layout, and wend still runs only on your computer.</p></div>
       <div><h3 class="h3">Finish where you review</h3><p class="body2">Request changes, comment or approve, posted as one GitHub review under your own login. Or hand the open points to your coding agent.</p></div>
     </div>
   </section>
@@ -665,6 +665,7 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
           <div><code>wend</code><span>review this branch: its open PR, or its commits</span></div>
           <div><code>wend 771</code><span>a PR by number, or wend &lt;PR URL&gt;</span></div>
           <div><code>wend 771 -web</code><span>the review in your browser, served from your machine</span></div>
+          <div><code>wend 771 -phone</code><span>the same, opened on your phone through Rex</span></div>
           <div><code>wend a..b</code><span>any commit range</span></div>
           <div><code>wend doctor</code><span>check your setup</span></div>
           <div><code>wend approve -pr 771</code><span>approve in one step, only when everything is read</span></div>
@@ -690,6 +691,7 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
           <div><kbd>a x</kbd><span>accept / dismiss a question</span></div>
           <div><kbd>A</kbd><span>ask or discuss; ctrl+f proposes a fix</span></div>
           <div><kbd>F Y</kbd><span>finish / quick approve</span></div>
+          <div><kbd>P</kbd><span>continue on your phone (Rex)</span></div>
           <div><kbd>,</kbd><span>settings with a live preview</span></div>
           <div><kbd>?</kbd><span>every command, searchable</span></div>
         </div>
@@ -708,6 +710,7 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
         <tr><td class="to">Your coding agent's provider, on your own login (Anthropic via Claude Code, OpenAI via Codex), or Anthropic via your API key</td><td class="body2">The change being reviewed: diff excerpts, the PR description, your <code>REVIEW.md</code>, and files the agent opens to answer your questions.</td><td class="body2">When AI notes are on (the default), and when you ask or discuss. <code>-no-llm</code> turns them off.</td></tr>
         <tr><td class="to">GitHub, through your <code>gh</code> login</td><td class="body2">Reads the PR. Posts your review, with only the comments and asks you accepted.</td><td class="body2">Reading: when you open a PR. Posting: only when you finish and confirm the preview.</td></tr>
         <tr><td class="to">PostHog (usage counts)</td><td class="body2">Counts under a random install id: timings, how much was read, asks accepted or dismissed, size buckets, languages, version, OS. Your GitHub username and email too, only if you say yes to that as well. Never code, repository or file names, comments or prompts.</td><td class="body2">Only if you say yes when wend first asks. <code>wend telemetry identity off</code> keeps the counts anonymous; <code>wend telemetry off</code> or <code>DO_NOT_TRACK=1</code> stops them.</td></tr>
+        <tr><td class="to">Your phone, through Rex</td><td class="body2">The review page. Rex forwards it over its own connection between your devices; wend still listens only on your computer, and the page's link carries a one-time token.</td><td class="body2">Only when you press <kbd class="k">P</kbd> or run <code>wend -phone</code>.</td></tr>
         <tr><td class="to">PostHog (the teams form)</td><td class="body2">Only what you type into the form.</td><td class="body2">Only when you press Send. No tracking script, no cookies.</td></tr>
         <tr><td class="to">Nobody</td><td class="body2">Session logs and crash reports, kept in <code>~/.local/state/wend</code>. They never hold code.</td><td class="body2">Shared only when you run <code>wend bug</code> yourself.</td></tr>
       </tbody>
@@ -726,6 +729,7 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
           <div class="chips">
             <label><input type="checkbox" name="features" value="github_bot"><span>wend as a bot on GitHub</span></label>
             <label><input type="checkbox" name="features" value="managed_ai"><span>Managed AI, no keys</span></label>
+            <label><input type="checkbox" name="features" value="mobile_review"><span>Review on my phone, without my laptop</span></label>
             <label><input type="checkbox" name="features" value="team_dashboards"><span>Team dashboards and coverage</span></label>
             <label><input type="checkbox" name="features" value="enforced_rules"><span>Enforced rules and approval tiers</span></label>
             <label><input type="checkbox" name="features" value="sso"><span>SSO and audit logs</span></label>
@@ -925,7 +929,7 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
     err.textContent = ""; btn.disabled = true; btn.textContent = "Sending…";
     const props = { features, other: "", team_size: d.get("team_size") || "", would_pay: d.get("would_pay") || "",
                     price: "", wants_call: false, has_email: !!email, from, form: "v3" };
-    for (const x of ["github_bot", "managed_ai", "team_dashboards", "enforced_rules", "sso"]) props["wants_" + x] = features.includes(x);
+    for (const x of ["github_bot", "managed_ai", "mobile_review", "team_dashboards", "enforced_rules", "sso"]) props["wants_" + x] = features.includes(x);
     if (email) { props.$set = { email }; } else { props.$process_person_profile = false; }
     const body = { api_key: POSTHOG.key, event: "cloud_interest", distinct_id: email || ("anon-" + crypto.randomUUID()), properties: props };
     try {
