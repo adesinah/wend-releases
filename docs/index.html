@@ -220,7 +220,7 @@
   .facts { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 24px; color: var(--color-neutral-800); }
   .facts b { font-weight: 600; color: var(--color-text); }
   .facts .cmd { margin: 8px 0; font-size: 13px; }
-  .needs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr); gap: 32px; margin-bottom: 56px; padding-bottom: 40px; border-bottom: 1px solid var(--color-divider); }
+  .needs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); gap: 32px; margin-bottom: 56px; padding-bottom: 40px; border-bottom: 1px solid var(--color-divider); }
   .needs > div { display: flex; flex-direction: column; gap: 10px; }
   .downloads { border-top: 1px solid var(--color-divider); }
   .downloads a { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-divider);
@@ -705,8 +705,8 @@ $path = [Environment]::GetEnvironmentVariable("Path", "User")
         <ul class="facts">
           <li><b>Claude Code or Codex</b>, logged in. Runs on your plan.</li>
           <li><b>An API key</b> in your environment: <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>GEMINI_API_KEY</code> or <code>OPENROUTER_API_KEY</code>. Set it once in your shell's startup file and it works in every terminal and every repository:
-            <div class="cmd"><div class="bar"><span>Terminal · zsh, the macOS default</span><button type="button" class="copy" data-copy="cmdKey">Copy</button></div><pre class="code" id="cmdKey">echo 'export OPENAI_API_KEY="your-key"' &gt;&gt; ~/.zshrc</pre></div>
-            Then open a new terminal. With bash, use <code>~/.bashrc</code>; on Windows, <code>setx OPENAI_API_KEY "your-key"</code>. wend never stores your key and doesn't read <code>.env</code> files.</li>
+            <div class="cmd"><div class="bar"><span>Terminal · zsh, the macOS default · put your key in place of your-key</span><button type="button" class="copy" data-copy="cmdKey">Copy</button></div><pre class="code" id="cmdKey">printf '\nexport OPENAI_API_KEY="%s"\n' "your-key" &gt;&gt; ~/.zshrc</pre></div>
+            Then open a new terminal. With bash, write to <code>~/.bashrc</code> instead; on Windows, <code>setx OPENAI_API_KEY "your-key"</code>. wend never stores your key and doesn't read <code>.env</code> files.</li>
           <li><b>A local model</b> through Ollama: <code>wend -api ollama -model llama3.2</code>.</li>
         </ul>
         <p class="hint">None of these? <code>wend -no-llm</code> still groups, orders and scores the change.</p></div>
