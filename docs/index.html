@@ -203,6 +203,24 @@
   .three.ruled > div { display: flex; flex-direction: column; gap: 14px; padding: 0 32px; border-right: 1px solid var(--color-divider); }
   .three.ruled > div:first-child { padding-left: 0; }
   .three.ruled > div:last-child { padding-right: 0; border-right: 0; }
+  .method { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; padding: 36px 0; border-top: 1px solid var(--color-divider); }
+  .method > div { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .method.last { border-bottom: 1px solid var(--color-divider); }
+  .method .kicker { margin-bottom: -6px; }
+  .cmd { border: 1px solid var(--color-divider); border-radius: var(--radius-md); overflow: hidden; }
+  .cmd .bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 14px;
+              border-bottom: 1px solid var(--color-divider); font: 12px var(--font-mono); color: var(--color-neutral-700); }
+  .cmd .copy { font: 500 12px var(--font-body); padding: 4px 10px; cursor: pointer; color: var(--color-accent-700);
+               background: transparent; border: 1px solid var(--color-divider); border-radius: var(--radius-sm); }
+  .cmd .copy:hover { border-color: var(--color-accent); }
+  .cmd .code { border: 0; border-radius: 0; white-space: pre; overflow-x: auto; } /* a command stays whole: it scrolls rather than breaking mid-word */
+  dl.manage { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 4px 0 0; font-size: 14.5px; line-height: 22px; }
+  dl.manage dt { font-weight: 600; }
+  dl.manage dd { margin: 0; color: var(--color-neutral-800); }
+  .facts { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 24px; color: var(--color-neutral-800); }
+  .facts b { font-weight: 600; color: var(--color-text); }
+  .needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-bottom: 56px; padding-bottom: 40px; border-bottom: 1px solid var(--color-divider); }
+  .needs > div { display: flex; flex-direction: column; gap: 10px; }
   .downloads { border-top: 1px solid var(--color-divider); }
   .downloads a { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-divider);
                  text-decoration: none; color: var(--color-text); font-size: 15px; }
@@ -266,7 +284,7 @@
     .sec { padding-top: 56px; padding-bottom: 56px; }
     .sec-head { margin-bottom: 32px; }
     .sec-head h2, h2.big { font-size: 40px; line-height: 44px; }
-    .also, .three, .two { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .also, .three, .two, .needs, .method { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .also > div, .three.ruled > div { padding: 0 !important; border-right: 0 !important; }
     .demo-head { flex-direction: column; gap: 6px; }
     .form-box { padding: 20px; }
@@ -586,32 +604,89 @@
   <section id="install" class="sec" ruled">
     <div class="sec-head">
       <h2>Install</h2>
-      <p>One binary, no runtime. macOS (Apple silicon and Intel), Linux (x86-64 and ARM64) and Windows (x86-64 and ARM64).</p>
+      <p>Pick one of the three ways below. Each one installs a single program, <code>wend</code>, with nothing to set up and nothing running in the background. Builds for macOS (Apple silicon and Intel), Linux (x86-64 and ARM64) and Windows (x86-64 and ARM64).</p>
     </div>
-    <div class="three ruled">
+    <div class="method">
       <div>
-        <h3 class="h3">macOS and Linux</h3>
-        <pre class="code" style="word-break: break-all">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</pre>
-        <p class="body2">Downloads the right build, checks it against the published checksums, and installs it to <code>~/.local/bin</code>. <a href="install.sh">Read the script</a> first if you like.</p>
+        <span class="kicker">Recommended · macOS or Linux</span>
+        <h3 class="h3">The install script</h3>
+        <ul class="facts">
+          <li>Downloads the build for your machine and checks it against the release's published checksums.</li>
+          <li>Puts <code>wend</code> in <code>~/.local/bin</code>. No <code>sudo</code>, nothing else changes.</li>
+          <li>If that folder isn't on your <code>PATH</code> yet, the script prints the one line to run for your shell (zsh, bash or fish). Run it, then open a new terminal.</li>
+        </ul>
+        <p class="hint"><a href="install.sh">Read the script</a> before running it if you like.</p>
       </div>
       <div>
+        <div class="cmd"><div class="bar"><span>Terminal</span><button type="button" class="copy" data-copy="cmdScript">Copy</button></div><pre class="code" id="cmdScript">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</pre></div>
+        <dl class="manage">
+          <dt>Update</dt><dd>Run the same line again.</dd>
+          <dt>Uninstall</dt><dd><code>rm ~/.local/bin/wend</code></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="method">
+      <div>
+        <span class="kicker">macOS</span>
         <h3 class="h3">Homebrew</h3>
-        <pre class="code">brew tap adesinah/wend https://github.com/adesinah/wend-releases
-brew trust adesinah/wend
-brew install adesinah/wend/wend</pre>
-        <p class="body2">Homebrew asks you to trust taps outside its own, hence the middle line.</p>
+        <ul class="facts">
+          <li><b>Line 1</b> adds wend's tap, the place Homebrew gets wend from.</li>
+          <li><b>Line 2</b> is needed because Homebrew won't install from a tap outside its own until you trust it.</li>
+          <li><b>Line 3</b> installs wend.</li>
+        </ul>
       </div>
       <div>
-        <h3 class="h3">Direct downloads</h3>
+        <div class="cmd"><div class="bar"><span>Terminal · run all three lines</span><button type="button" class="copy" data-copy="cmdBrew">Copy</button></div><pre class="code" id="cmdBrew">brew tap adesinah/wend https://github.com/adesinah/wend-releases
+brew trust adesinah/wend
+brew install adesinah/wend/wend</pre></div>
+        <dl class="manage">
+          <dt>Update</dt><dd><code>brew upgrade --cask wend</code></dd>
+          <dt>Uninstall</dt><dd><code>brew uninstall --cask wend</code>, then <code>brew untap adesinah/wend</code></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="method">
+      <div>
+        <span class="kicker">Windows, or any system by hand</span>
+        <h3 class="h3">Download the program</h3>
+        <ol class="facts">
+          <li>Download the file for your computer from the list.</li>
+          <li>Unpack it: on Windows, right-click the zip and choose <b>Extract All</b>. Inside is the program, <code>wend.exe</code> on Windows and <code>wend</code> elsewhere.</li>
+          <li>Put it in a folder on your <code>PATH</code>. On Windows, open PowerShell in the folder you extracted, run the four lines below, then open a new terminal.</li>
+        </ol>
+        <p class="hint" id="dlNote">On macOS, a file downloaded in the browser may be blocked as "from an unidentified developer": run <code>xattr -d com.apple.quarantine wend</code> once, or use the install script or Homebrew.</p>
+      </div>
+      <div>
         <div class="downloads" id="downloads">
+          <a href="https://github.com/adesinah/wend-releases/releases/latest" data-file="wend_windows_amd64.zip"><span>Windows (zip)</span><span>x86-64, most PCs</span></a>
+          <a href="https://github.com/adesinah/wend-releases/releases/latest" data-file="wend_windows_arm64.zip"><span>Windows (zip)</span><span>ARM64</span></a>
           <a href="https://github.com/adesinah/wend-releases/releases/latest" data-file="wend_darwin_arm64.tar.gz"><span>macOS</span><span>Apple silicon</span></a>
           <a href="https://github.com/adesinah/wend-releases/releases/latest" data-file="wend_darwin_amd64.tar.gz"><span>macOS</span><span>Intel</span></a>
           <a href="https://github.com/adesinah/wend-releases/releases/latest" data-file="wend_linux_amd64.tar.gz"><span>Linux</span><span>x86-64</span></a>
           <a href="https://github.com/adesinah/wend-releases/releases/latest" data-file="wend_linux_arm64.tar.gz"><span>Linux</span><span>ARM64</span></a>
-          <a href="https://github.com/adesinah/wend-releases/releases/latest" data-file="wend_windows_amd64.zip"><span>Windows (zip)</span><span>x86-64</span></a>
-          <a href="https://github.com/adesinah/wend-releases/releases/latest" data-file="wend_windows_arm64.zip"><span>Windows (zip)</span><span>ARM64</span></a>
         </div>
-        <p class="hint" id="dlNote">On macOS a direct download may be blocked the first time: right-click it and choose Open, or use the install script or Homebrew.</p>
+        <div class="cmd"><div class="bar"><span>PowerShell · Windows step 3</span><button type="button" class="copy" data-copy="cmdWin">Copy</button></div><pre class="code" id="cmdWin">mkdir $HOME\bin -Force
+move wend.exe $HOME\bin\
+$path = [Environment]::GetEnvironmentVariable("Path", "User")
+[Environment]::SetEnvironmentVariable("Path", "$path;$HOME\bin", "User")</pre></div>
+        <dl class="manage">
+          <dt>Update</dt><dd>Download the new file and replace the old one.</dd>
+          <dt>Uninstall</dt><dd>Delete <code>wend.exe</code> (or <code>wend</code>).</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="method last">
+      <div>
+        <h3 class="h3">Check it worked</h3>
+        <p class="body2">Open a new terminal and run <code>wend -version</code>. It prints the version, like <code>wend <span class="ver">0.5.0</span> (…)</code>.</p>
+        <p class="body2">"command not found" means the folder with wend isn't on your <code>PATH</code> yet: see the PATH step of the way you installed.</p>
+      </div>
+      <div>
+        <h3 class="h3">What it keeps on your computer</h3>
+        <p class="body2">Settings in <code>~/.config/wend</code>, logs in <code>~/.local/state/wend</code>, and each repository's review progress in its own <code>.git/wend</code> folder. Delete those after uninstalling to remove every trace.</p>
       </div>
     </div>
   </section>
@@ -619,14 +694,26 @@ brew install adesinah/wend/wend</pre>
   <section id="start" class="sec" ruled">
     <div class="sec-head">
       <h2>Get started</h2>
-      <p>You need <code>git</code>, the <a href="https://cli.github.com">GitHub CLI</a> logged in, and for AI notes, Claude Code or Codex (or an Anthropic API key). wend works without AI too: <code>wend -no-llm</code>.</p>
+      <p>What wend needs, then three steps.</p>
+    </div>
+    <div class="needs">
+      <div><span class="kicker">Needed</span><h3 class="h3">git</h3><p class="body2">Run wend inside a clone of the repository you want to review.</p></div>
+      <div><span class="kicker">Needed</span><h3 class="h3">The GitHub CLI, logged in</h3><p class="body2">Install it from <a href="https://cli.github.com">cli.github.com</a>, then run <code>gh auth login</code> once. wend uses it to read the pull request and to post your review.</p></div>
+      <div><span class="kicker">For AI notes, any one of</span><h3 class="h3">An agent, a key, or a local model</h3>
+        <ul class="facts">
+          <li><b>Claude Code or Codex</b>, logged in. Runs on your plan.</li>
+          <li><b>An API key</b> in your environment: <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>GEMINI_API_KEY</code> or <code>OPENROUTER_API_KEY</code>.</li>
+          <li><b>A local model</b> through Ollama: <code>wend -api ollama -model llama3.2</code>.</li>
+        </ul>
+        <p class="hint">None of these? <code>wend -no-llm</code> still groups, orders and scores the change.</p></div>
     </div>
     <div class="three steps">
       <div>
         <span class="step-n first">1</span>
         <h3 class="h3">Check your setup</h3>
-        <pre class="code">wend doctor</pre>
-        <p class="body2">Checks git, gh, your coding agent and the API, says which one wend will use, and how to fix anything missing.</p>
+        <pre class="code">cd your-repository
+wend doctor</pre>
+        <p class="body2">Checks git, gh, your coding agent and API key, says which one wend will use, and how to fix anything missing.</p>
       </div>
       <div>
         <span class="step-n">2</span>
@@ -758,7 +845,10 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
 
   // copy the install command
   document.querySelectorAll("button.copy").forEach(b => b.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);
+    const el = document.getElementById(b.dataset.copy).cloneNode(true);
+    el.querySelectorAll(".c").forEach(c => c.remove()); // comments are for reading, not pasting
+    const text = el.textContent.split("\n").map(l => l.trimEnd()).join("\n").trim();
+    try { await navigator.clipboard.writeText(text);
           b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1600); } catch (e) {}
   }));
 
@@ -853,6 +943,7 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
       const a = document.createElement("a"); a.href = "#install"; a.textContent = "Install";
       ver.append(a, ".");
       markSince(rel.tag_name.replace(/^v/, ""));
+      document.querySelectorAll(".ver").forEach(el => el.textContent = rel.tag_name.replace(/^v/, ""));
       const assets = Object.fromEntries(rel.assets.map(x => [x.name, x]));
       document.querySelectorAll("#downloads a[data-file]").forEach(link => {
         const x = assets[link.dataset.file];
@@ -865,7 +956,7 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
         note.textContent = "Verify with ";
         const s = document.createElement("a"); s.href = sums.browser_download_url; s.textContent = "checksums.txt";
         const n = document.createElement("a"); n.href = rel.html_url; n.textContent = "Release notes";
-        note.append(s, " (SHA-256). On macOS a direct download may be blocked the first time: right-click it and choose Open, or use the install script or Homebrew. ", n, ".");
+        note.append(s, " (SHA-256). On macOS, a file downloaded in the browser may be blocked as \"from an unidentified developer\": run xattr -d com.apple.quarantine wend once, or use the install script or Homebrew. ", n, ".");
       }
     })
     .catch(() => markSince(""));

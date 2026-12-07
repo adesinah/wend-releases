@@ -56,10 +56,24 @@ install -m 0755 "$tmp/wend" "$dir/wend" 2>/dev/null || { cp "$tmp/wend" "$dir/we
 
 say "Installed $("$dir/wend" version 2>/dev/null || echo wend) to $dir/wend"
 case ":$PATH:" in
-  *":$dir:"*) ;;
-  *) say ""
-     say "$dir is not on your PATH. Add this to your shell profile:"
-     say "  export PATH=\"$dir:\$PATH\"" ;;
+  *":$dir:"*) next="wend doctor" ;;
+  *)
+    # say exactly how to put the folder on PATH, for the shell in use
+    case "${SHELL:-}" in
+      */zsh) rc="$HOME/.zshrc" line="export PATH=\"$dir:\$PATH\"" ;;
+      */bash) if [ "$os" = darwin ]; then rc="$HOME/.bash_profile"; else rc="$HOME/.bashrc"; fi
+              line="export PATH=\"$dir:\$PATH\"" ;;
+      */fish) rc="$HOME/.config/fish/config.fish" line="fish_add_path $dir" ;;
+      *) rc="$HOME/.profile" line="export PATH=\"$dir:\$PATH\"" ;;
+    esac
+    say ""
+    say "One more step: $dir is not on your PATH yet, so your shell can't find wend."
+    say "Run this once, then open a new terminal:"
+    say ""
+    say "  echo '$line' >> $rc"
+    next="$dir/wend doctor   (or just 'wend doctor' in a new terminal)" ;;
 esac
 say ""
-say "Next: run 'wend doctor' inside a git repository to check your setup."
+say "Next: inside a clone of the repository you want to review, run"
+say "  $next"
+say "It checks git, the GitHub CLI and your AI setup, and says how to fix anything missing."
