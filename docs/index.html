@@ -316,7 +316,7 @@
     </div>
     <div class="also why">
       <div><span class="num">01</span><h3 class="h3">Your code stays on your machine</h3><p class="body2">wend runs on your computer and has no servers of its own. It reads the PR through your own <code>gh</code> login. The only code that leaves goes to the AI provider you already use for coding. <a href="#privacy">See everything it sends</a>.</p></div>
-      <div><span class="num">02</span><h3 class="h3">No new AI bill</h3><p class="body2">Notes, questions and discussions run read-only on your own <a href="https://claude.com/claude-code">Claude Code</a> or <a href="https://github.com/openai/codex">Codex</a> plan. No per-seat AI pricing and no keys to manage. Without either, an Anthropic API key works.</p></div>
+      <div><span class="num">02</span><h3 class="h3">No new AI bill</h3><p class="body2">Notes, questions and discussions run read-only on your own <a href="https://claude.com/claude-code">Claude Code</a> or <a href="https://github.com/openai/codex">Codex</a> plan. No per-seat AI pricing and no keys to manage. Prefer a key? Use one from Anthropic, OpenAI, Gemini or OpenRouter, or a local model through Ollama.</p></div>
       <div><span class="num">03</span><h3 class="h3">You review, no bot does it for you</h3><p class="body2">wend doesn't fill your PR with comments. It puts the change in reading order, shows what needs care and answers your questions. Only what you accept is posted, as one review under your name.</p></div>
       <div><span class="num">04</span><h3 class="h3">Nothing for your team to set up</h3><p class="body2">No GitHub app to install, no admin to ask, no access to grant. Install it and run <code>wend 123</code>. Each reviewer runs their own copy, and your repository's <code>REVIEW.md</code> rules apply to all of them.</p></div>
     </div>
@@ -669,6 +669,7 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
           <div><code>wend telemetry</code><span>usage counts on, off or status</span></div>
           <div><code>-plain</code><span>print the review plan instead of the screen</span></div>
           <div><code>-agent codex</code><span>use Codex (or claude-code); also in settings</span></div>
+          <div><code>-api gemini</code><span>use an API key: anthropic, openai, gemini, openrouter, ollama or custom</span></div>
           <div><code>-llm-via api</code><span>use the Anthropic API instead of your agent</span></div>
           <div><code>-no-llm</code><span>review without AI</span></div>
         </div>
@@ -702,7 +703,7 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
     <table class="table wide">
       <thead><tr><th style="width: 26%">To</th><th>What</th><th style="width: 28%">When</th></tr></thead>
       <tbody>
-        <tr><td class="to">Your coding agent's provider, on your own login (Anthropic via Claude Code, OpenAI via Codex), or Anthropic via your API key</td><td class="body2">The change being reviewed: diff excerpts, the PR description, your <code>REVIEW.md</code>, and files the agent opens to answer your questions.</td><td class="body2">When AI notes are on (the default), and when you ask or discuss. <code>-no-llm</code> turns them off.</td></tr>
+        <tr><td class="to">Your coding agent's provider, on your own login (Anthropic via Claude Code, OpenAI via Codex), or the API whose key you gave wend (Anthropic, OpenAI, Google, OpenRouter, or your own server)</td><td class="body2">The change being reviewed: diff excerpts, the PR description, your <code>REVIEW.md</code>, and files the agent opens to answer your questions.</td><td class="body2">When AI notes are on (the default), and when you ask or discuss. <code>-no-llm</code> turns them off.</td></tr>
         <tr><td class="to">GitHub, through your <code>gh</code> login</td><td class="body2">Reads the PR. Posts your review, with only the comments and asks you accepted.</td><td class="body2">Reading: when you open a PR. Posting: only when you finish and confirm the preview.</td></tr>
         <tr><td class="to">PostHog (usage counts)</td><td class="body2">Counts under a random install id: timings, how much was read, asks accepted or dismissed, size buckets, languages, version, OS. Your GitHub username and email too, only if you say yes to that as well. Never code, repository or file names, comments or prompts.</td><td class="body2">Only if you say yes when wend first asks. <code>wend telemetry identity off</code> keeps the counts anonymous; <code>wend telemetry off</code> or <code>DO_NOT_TRACK=1</code> stops them.</td></tr>
         <tr><td class="to">Your phone, through Rex</td><td class="body2">The review page. Rex forwards it over its own connection between your devices; wend still listens only on your computer, and the page's link carries a one-time token.</td><td class="body2">Only when you press <kbd class="k">P</kbd> or run <code>wend -phone</code>.</td></tr>
