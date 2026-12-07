@@ -322,7 +322,7 @@
           <code id="installCmd">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</code>
           <button type="button" class="copy" data-copy="installCmd">Copy</button>
         </div>
-        <span id="ver" class="muted">macOS and Linux. Homebrew and Windows builds are under <a href="#install">Install</a>.</span>
+        <span id="ver" class="muted">macOS and Linux. Have Homebrew? It's easier to keep updated: see <a href="#install">Install</a>, also for Windows.</span>
       </div>
     </div>
   </header>
@@ -604,32 +604,13 @@
   <section id="install" class="sec" ruled">
     <div class="sec-head">
       <h2>Install</h2>
-      <p>Pick one of the three ways below. Each one installs a single program, <code>wend</code>, with nothing to set up and nothing running in the background. Builds for macOS (Apple silicon and Intel), Linux (x86-64 and ARM64) and Windows (x86-64 and ARM64).</p>
+      <p>Pick one of the three ways below: Homebrew if you have it, the install script if you don't, or download the program yourself. Each one installs a single program, <code>wend</code>, with nothing to set up and nothing running in the background. Builds for macOS (Apple silicon and Intel), Linux (x86-64 and ARM64) and Windows (x86-64 and ARM64).</p>
     </div>
     <div class="method">
       <div>
-        <span class="kicker">Recommended · macOS or Linux</span>
-        <h3 class="h3">The install script</h3>
-        <ul class="facts">
-          <li>Downloads the build for your machine and checks it against the release's published checksums.</li>
-          <li>Puts <code>wend</code> in <code>~/.local/bin</code>. No <code>sudo</code>, nothing else changes.</li>
-          <li>If that folder isn't on your <code>PATH</code> yet, the script prints the one line to run for your shell (zsh, bash or fish). Run it, then open a new terminal.</li>
-        </ul>
-        <p class="hint"><a href="install.sh">Read the script</a> before running it if you like.</p>
-      </div>
-      <div>
-        <div class="cmd"><div class="bar"><span>Terminal</span><button type="button" class="copy" data-copy="cmdScript">Copy</button></div><pre class="code" id="cmdScript">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</pre></div>
-        <dl class="manage">
-          <dt>Update</dt><dd>Run the same line again.</dd>
-          <dt>Uninstall</dt><dd><code>rm ~/.local/bin/wend</code></dd>
-        </dl>
-      </div>
-    </div>
-
-    <div class="method">
-      <div>
-        <span class="kicker">macOS</span>
+        <span class="kicker">Have Homebrew on macOS? Use it</span>
         <h3 class="h3">Homebrew</h3>
+        <p class="body2">The easiest to keep up to date: <code>brew upgrade</code> updates wend with everything else, and there's no <code>PATH</code> to set up.</p>
         <ul class="facts">
           <li><b>Line 1</b> adds wend's tap, the place Homebrew gets wend from.</li>
           <li><b>Line 2</b> is needed because Homebrew won't install from a tap outside its own until you trust it.</li>
@@ -643,6 +624,26 @@ brew install adesinah/wend/wend</pre></div>
         <dl class="manage">
           <dt>Update</dt><dd><code>brew upgrade --cask wend</code></dd>
           <dt>Uninstall</dt><dd><code>brew uninstall --cask wend</code>, then <code>brew untap adesinah/wend</code></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="method">
+      <div>
+        <span class="kicker">No Homebrew, or on Linux</span>
+        <h3 class="h3">The install script</h3>
+        <ul class="facts">
+          <li>Downloads the build for your machine and checks it against the release's published checksums.</li>
+          <li>Puts <code>wend</code> in <code>~/.local/bin</code>. No <code>sudo</code>, nothing else changes.</li>
+          <li>If that folder isn't on your <code>PATH</code> yet, the script prints the one line to run for your shell (zsh, bash or fish). Run it, then open a new terminal.</li>
+        </ul>
+        <p class="hint"><a href="install.sh">Read the script</a> before running it if you like.</p>
+      </div>
+      <div>
+        <div class="cmd"><div class="bar"><span>Terminal</span><button type="button" class="copy" data-copy="cmdScript">Copy</button></div><pre class="code" id="cmdScript">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</pre></div>
+        <dl class="manage">
+          <dt>Update</dt><dd>Run the same line again.</dd>
+          <dt>Uninstall</dt><dd><code>rm ~/.local/bin/wend</code></dd>
         </dl>
       </div>
     </div>
@@ -939,9 +940,9 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
     .then(rel => {
       const date = new Date(rel.published_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
       const ver = document.getElementById("ver");
-      ver.textContent = `Latest: ${rel.tag_name}, released ${date}. macOS and Linux; Homebrew and Windows builds are under `;
+      ver.textContent = `Latest: ${rel.tag_name}, released ${date}. macOS and Linux. Have Homebrew? It's easier to keep updated: see `;
       const a = document.createElement("a"); a.href = "#install"; a.textContent = "Install";
-      ver.append(a, ".");
+      ver.append(a, ", also for Windows.");
       markSince(rel.tag_name.replace(/^v/, ""));
       document.querySelectorAll(".ver").forEach(el => el.textContent = rel.tag_name.replace(/^v/, ""));
       const assets = Object.fromEntries(rel.assets.map(x => [x.name, x]));
