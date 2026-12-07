@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wend · review code faster, in the order it makes sense</title>
-<meta name="description" content="wend turns a pull request into a guided review in your terminal or your browser: changes grouped and in reading order, the risk of each part, and the questions worth asking, so you spend your attention where it is needed.">
+<meta name="description" content="wend turns a pull request into a guided review on your own machine, run by the coding agent you already use: changes grouped and in reading order, the risk of each part, and the questions worth asking. No servers, no review bot, nothing for your team to set up.">
 <meta name="color-scheme" content="dark light">
 <script>try { const t = localStorage.getItem("wend-page-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -219,36 +219,19 @@
   .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; }
   .two .kicker { display: block; margin-bottom: 14px; }
 
-  /* — teams form — */
+  /* — teams — */
   #teams { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; }
   #teams h2 { margin-bottom: 20px; }
   .form-box { border: 1px solid var(--color-divider); border-radius: var(--radius-md); padding: 32px; display: flex; flex-direction: column; gap: 28px; }
-  #teamsForm { display: flex; flex-direction: column; gap: 28px; }
-  .form-box fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .form-box legend { font: 600 20px/1.2 var(--font-heading); letter-spacing: -0.01em; padding: 0; margin-bottom: 12px; }
-  .form-box legend small { font: 400 14px var(--font-body); color: var(--color-neutral-700); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chips label, .seg label { cursor: pointer; }
-  .chips input, .seg input { position: absolute; opacity: 0; pointer-events: none; }
-  .chips span { display: inline-block; font-size: 14px; line-height: 20px; padding: 6px 12px; white-space: nowrap;
-                border-radius: var(--radius-md); border: 1px solid var(--color-divider); }
-  .chips input:checked + span { border-color: var(--color-accent); background: var(--color-accent-100); color: var(--color-accent-800); }
-  .chips input:focus-visible + span, .seg input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-  .seg { display: flex; border: 1px solid var(--color-divider); border-radius: var(--radius-md); overflow: hidden; }
-  .seg label { flex: 1; display: flex; }
-  .seg span { flex: 1; text-align: center; font-size: 14px; padding: 7px 0; border-right: 1px solid var(--color-divider); font-feature-settings: 'tnum' 1; }
-  .seg label:last-child span { border-right: 0; }
-  .seg input:checked + span { background: var(--color-accent-100); color: var(--color-accent-800); }
-  .input { width: 100%; min-height: 36px; padding: 6px 10px; font: 14px var(--font-body); color: var(--color-text); caret-color: var(--color-accent);
-           background: transparent; border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
-  .input:hover { border-color: color-mix(in srgb, var(--color-text) 45%, transparent); }
-  .input:focus-visible { border-color: var(--color-accent); outline-offset: 0; }
-  .hint { font-size: 13px; line-height: 20px; color: var(--color-neutral-700); }
+  .team-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+  .team-points li { font-size: 15px; line-height: 25px; color: var(--color-neutral-800); }
+  .team-points strong { display: block; font: 600 18px/26px var(--font-heading); color: var(--color-text); margin-bottom: 4px; }
   .send-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .err { color: var(--color-accent-700); font-size: 14px; }
-  .done { display: none; flex-direction: column; gap: 20px; }
-  .done strong { font: 600 28px/34px var(--font-heading); letter-spacing: -0.02em; }
+  .hint { font-size: 13px; line-height: 20px; color: var(--color-neutral-700); }
+
+  /* — the four reasons — */
+  #local { padding-top: 0; }
+  .why .num { display: block; font: 13px/14px var(--font-mono); color: var(--color-accent-700); margin-bottom: 14px; }
 
   /* — feedback, footer — */
   #feedback { padding-bottom: 72px; gap: 48px; }
@@ -283,7 +266,7 @@
     .sec { padding-top: 56px; padding-bottom: 56px; }
     .sec-head { margin-bottom: 32px; }
     .sec-head h2, h2.big { font-size: 40px; line-height: 44px; }
-    .also, .three, .two, .pair { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .also, .three, .two { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .also > div, .three.ruled > div { padding: 0 !important; border-right: 0 !important; }
     .demo-head { flex-direction: column; gap: 6px; }
     .form-box { padding: 20px; }
@@ -313,7 +296,7 @@
   <header class="hero">
     <span class="kicker">Private beta · free while it lasts</span>
     <h1><span>Review code faster,</span> <span>in the order it makes sense.</span></h1>
-    <p class="h1-sub">Powered by the coding agent you already use: Claude Code or Codex.</p>
+    <p class="h1-sub">On your machine, with the coding agent you already use. No servers, no bot, no setup.</p>
     <div class="hero-grid">
       <p class="lead">wend turns a pull request into a guided review in your terminal, or in your browser. It groups the changes that belong together, puts them in reading order, and tells you how much care each part needs and which questions are worth asking. You spend your attention where the change needs it, then post your review to GitHub.</p>
       <div class="hero-side">
@@ -325,6 +308,19 @@
       </div>
     </div>
   </header>
+
+  <section id="local" class="sec" aria-labelledby="localTitle">
+    <div class="sec-head">
+      <h2 id="localTitle">Your machine, your agent, your call</h2>
+      <p>wend is a reviewer's tool, not a review service. It runs where your code already is, uses the AI you already pay for, and leaves every decision to you.</p>
+    </div>
+    <div class="also why">
+      <div><span class="num">01</span><h3 class="h3">Your code stays on your machine</h3><p class="body2">wend runs on your computer and has no servers of its own. It reads the PR through your own <code>gh</code> login. The only code that leaves goes to the AI provider you already use for coding. <a href="#privacy">See everything it sends</a>.</p></div>
+      <div><span class="num">02</span><h3 class="h3">No new AI bill</h3><p class="body2">Notes, questions and discussions run read-only on your own <a href="https://claude.com/claude-code">Claude Code</a> or <a href="https://github.com/openai/codex">Codex</a> plan. No per-seat AI pricing and no keys to manage. Without either, an Anthropic API key works.</p></div>
+      <div><span class="num">03</span><h3 class="h3">You review, no bot does it for you</h3><p class="body2">wend doesn't fill your PR with comments. It puts the change in reading order, shows what needs care and answers your questions. Only what you accept is posted, as one review under your name.</p></div>
+      <div><span class="num">04</span><h3 class="h3">Nothing for your team to set up</h3><p class="body2">No GitHub app to install, no admin to ask, no access to grant. Install it and run <code>wend 123</code>. Each reviewer runs their own copy, and your repository's <code>REVIEW.md</code> rules apply to all of them.</p></div>
+    </div>
+  </section>
 
   <section id="demo" aria-labelledby="demoTitle">
     <div class="demo-head">
@@ -561,7 +557,7 @@
     </div>
     <div class="also">
       <div><h3 class="h3">Propose a fix</h3><p class="body2">In a discussion, <kbd class="k">ctrl+f</kbd> asks the agent for the smallest fix, shown as a diff. Keep it as a GitHub suggestion the author applies in one click, or copy it as a patch. The agent never edits your code.</p></div>
-      <div><h3 class="h3">Runs on the agent you already use</h3><p class="body2">Notes, questions and discussions run on your own <a href="https://claude.com/claude-code">Claude Code</a> or <a href="https://github.com/openai/codex">Codex</a> (new in v0.2.1), read-only and on your own plan. Without one, wend uses an Anthropic API key. Reopening a review takes about a second.</p></div>
+      <div><h3 class="h3">See the code around a change</h3><p class="body2"><kbd class="k">e</kbd> shows the whole function a change is in, then more with each press, so you see where it belongs (new in v0.4.2). In the browser, it's the "Show the code around" link on each hunk.</p></div>
       <div><h3 class="h3">Review from your phone</h3><p class="body2">With the Rex terminal's iPhone app, <kbd class="k">P</kbd> opens the review in your phone's browser (new in v0.4.0). Your terminal and your phone stay in step. Both views have a phone layout, and wend still runs only on your computer.</p></div>
       <div><h3 class="h3">Finish where you review</h3><p class="body2">Request changes, comment or approve, posted as one GitHub review under your own login. Or hand the open points to your coding agent.</p></div>
     </div>
@@ -670,7 +666,6 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
           <div><code>wend doctor</code><span>check your setup</span></div>
           <div><code>wend approve -pr 771</code><span>approve in one step, only when everything is read</span></div>
           <div><code>wend bug</code><span>bundle logs for a bug report</span></div>
-          <div><code>wend cloud</code><span>tell us what a team version should do</span></div>
           <div><code>wend telemetry</code><span>usage counts on, off or status</span></div>
           <div><code>-plain</code><span>print the review plan instead of the screen</span></div>
           <div><code>-agent codex</code><span>use Codex (or claude-code); also in settings</span></div>
@@ -711,7 +706,6 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
         <tr><td class="to">GitHub, through your <code>gh</code> login</td><td class="body2">Reads the PR. Posts your review, with only the comments and asks you accepted.</td><td class="body2">Reading: when you open a PR. Posting: only when you finish and confirm the preview.</td></tr>
         <tr><td class="to">PostHog (usage counts)</td><td class="body2">Counts under a random install id: timings, how much was read, asks accepted or dismissed, size buckets, languages, version, OS. Your GitHub username and email too, only if you say yes to that as well. Never code, repository or file names, comments or prompts.</td><td class="body2">Only if you say yes when wend first asks. <code>wend telemetry identity off</code> keeps the counts anonymous; <code>wend telemetry off</code> or <code>DO_NOT_TRACK=1</code> stops them.</td></tr>
         <tr><td class="to">Your phone, through Rex</td><td class="body2">The review page. Rex forwards it over its own connection between your devices; wend still listens only on your computer, and the page's link carries a one-time token.</td><td class="body2">Only when you press <kbd class="k">P</kbd> or run <code>wend -phone</code>.</td></tr>
-        <tr><td class="to">PostHog (the teams form)</td><td class="body2">Only what you type into the form.</td><td class="body2">Only when you press Send. No tracking script, no cookies.</td></tr>
         <tr><td class="to">Nobody</td><td class="body2">Session logs and crash reports, kept in <code>~/.local/state/wend</code>. They never hold code.</td><td class="body2">Shared only when you run <code>wend bug</code> yourself.</td></tr>
       </tbody>
     </table>
@@ -720,55 +714,16 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
   <section id="teams" class="sec" ruled">
     <div>
       <h2 class="big">wend for teams</h2>
-      <p class="body2" style="font-size: 16px; line-height: 26px">We are deciding what a hosted wend for teams should do. Tell us what your team would use. It takes thirty seconds, and only the email is personal (and optional).</p>
+      <p class="body2" style="font-size: 16px; line-height: 26px">Your team can use wend today. There's no team plan to buy and nothing to install on GitHub: each reviewer runs wend on their own machine, with their own agent.</p>
     </div>
     <div class="form-box">
-      <form id="teamsForm">
-        <fieldset>
-          <legend>Which would your team use?</legend>
-          <div class="chips">
-            <label><input type="checkbox" name="features" value="github_bot"><span>wend as a bot on GitHub</span></label>
-            <label><input type="checkbox" name="features" value="managed_ai"><span>Managed AI, no keys</span></label>
-            <label><input type="checkbox" name="features" value="mobile_review"><span>Review on my phone, without my laptop</span></label>
-            <label><input type="checkbox" name="features" value="team_dashboards"><span>Team dashboards and coverage</span></label>
-            <label><input type="checkbox" name="features" value="enforced_rules"><span>Enforced rules and approval tiers</span></label>
-            <label><input type="checkbox" name="features" value="sso"><span>SSO and audit logs</span></label>
-          </div>
-        </fieldset>
-        <div class="pair">
-          <fieldset>
-            <legend>How many engineers?</legend>
-            <div class="seg">
-              <label><input type="radio" name="team_size" value="1-5"><span>1–5</span></label>
-              <label><input type="radio" name="team_size" value="6-20"><span>6–20</span></label>
-              <label><input type="radio" name="team_size" value="21-100"><span>21–100</span></label>
-              <label><input type="radio" name="team_size" value="100+"><span>100+</span></label>
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Would your company pay?</legend>
-            <div class="seg">
-              <label><input type="radio" name="would_pay" value="no"><span>No</span></label>
-              <label><input type="radio" name="would_pay" value="maybe"><span>Maybe</span></label>
-              <label><input type="radio" name="would_pay" value="yes"><span>Yes</span></label>
-            </div>
-          </fieldset>
-        </div>
-        <fieldset>
-          <legend>Stay in touch <small>(optional)</small></legend>
-          <input class="input" type="email" name="email" maxlength="200" placeholder="you@company.com" aria-label="Work email">
-          <span class="hint">Used only to tell you when hosted wend is ready, or to arrange a call. Never shared.</span>
-        </fieldset>
-        <div class="send-row">
-          <button type="submit" class="btn btn-primary">Send</button>
-          <span class="hint">No tracking script, no cookies.</span>
-          <span class="err" id="teamsErr" role="alert"></span>
-        </div>
-      </form>
-      <div class="done" id="teamsDone">
-        <strong>Thank you. We read every answer.</strong>
-        <p class="body2">Happy to talk it through? Pick a time that suits you.</p>
-        <a class="btn btn-secondary" href="https://cal.com/adesina/quick-chat" target="_blank" rel="noopener" style="align-self: flex-start">Book a time on Cal.com</a>
+      <ul class="team-points">
+        <li><strong>One set of rules.</strong> Put a <code>REVIEW.md</code> in the repository. wend applies it to every review, from the base commit, so a PR can't change its own rules.</li>
+        <li><strong>Reviews land where they always do.</strong> Request changes, comment or approve as a normal GitHub review under each reviewer's login. Branch protection and required approvals work as before.</li>
+        <li><strong>Nothing new to trust.</strong> No vendor gets access to your repositories. Code goes only to the AI provider each reviewer already uses.</li>
+      </ul>
+      <div class="send-row">
+        <a class="btn btn-secondary" href="https://cal.com/adesina/quick-chat" target="_blank" rel="noopener">Rolling it out? Talk to us</a>
       </div>
     </div>
   </section>
@@ -914,35 +869,7 @@ wend 771 -web <span class="c"># the same review, in your browser</span></pre>
     })
     .catch(() => markSince(""));
 
-  // The teams form sends one event to PostHog when the visitor presses Send,
-  // and nothing else: no tracking script, no cookies.
-  const POSTHOG = { key: "phc_s2LWnTaWx9KrtXMHWp46SsmbEAMeNg3iHPNDjwugd7on", host: "https://us.i.posthog.com" };
-  const from = new URLSearchParams(location.search).get("from") === "cli" ? "cli" : "page";
-  document.getElementById("teamsForm").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const f = ev.target, btn = f.querySelector("button[type=submit]"), err = document.getElementById("teamsErr");
-    const d = new FormData(f);
-    const features = d.getAll("features");
-    const email = (d.get("email") || "").trim();
-    if (!features.length && !d.get("team_size") && !d.get("would_pay")) { err.textContent = "Pick at least one answer first."; return; }
-    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "That email does not look right."; return; }
-    err.textContent = ""; btn.disabled = true; btn.textContent = "Sending…";
-    const props = { features, other: "", team_size: d.get("team_size") || "", would_pay: d.get("would_pay") || "",
-                    price: "", wants_call: false, has_email: !!email, from, form: "v3" };
-    for (const x of ["github_bot", "managed_ai", "mobile_review", "team_dashboards", "enforced_rules", "sso"]) props["wants_" + x] = features.includes(x);
-    if (email) { props.$set = { email }; } else { props.$process_person_profile = false; }
-    const body = { api_key: POSTHOG.key, event: "cloud_interest", distinct_id: email || ("anon-" + crypto.randomUUID()), properties: props };
-    try {
-      const r = await fetch(POSTHOG.host + "/i/v0/e/", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) });
-      if (!r.ok) throw new Error(r.status);
-      f.style.display = "none";
-      document.getElementById("teamsDone").style.display = "flex";
-    } catch (e) {
-      btn.disabled = false; btn.textContent = "Send";
-      err.textContent = "Could not send it just now. Please try again, or open an issue on GitHub.";
-    }
-  });
-  if (location.hash === "#teams" || from === "cli") document.getElementById("teams").scrollIntoView();
+  if (location.hash === "#teams") document.getElementById("teams").scrollIntoView();
 </script>
 </body>
 </html>
