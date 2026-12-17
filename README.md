@@ -4,7 +4,7 @@ Review code changes in the order they make sense. wend splits a pull request int
 
 **Download page: https://adesinah.github.io/wend-releases/**
 
-This repository holds wend's releases, its Homebrew cask, the download page and the issue tracker. wend is in private beta and is not open source; see [TERMS.md](TERMS.md).
+This repository holds wend's releases, its Homebrew cask, the download page and the issue tracker. wend is completely free to use, and is not open source; see [TERMS.md](TERMS.md).
 
 ## Install
 

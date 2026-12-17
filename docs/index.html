@@ -6,6 +6,9 @@
 <title>wend · review code faster, in the order it makes sense</title>
 <meta name="description" content="wend turns a pull request into a guided review on your own machine, run by the coding agent you already use: changes grouped and in reading order, the risk of each part, and the questions worth asking. No servers, no review bot, nothing for your team to set up.">
 <meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..700&display=swap">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -19,21 +22,91 @@
 </nav></div>
 
 <header class="s-w s-hero">
-  <span class="s-tag">Private beta · free while it lasts</span>
-  <h1>Review code faster, in the order it makes sense.</h1>
+  <span class="s-eye">Completely free</span>
+  <h1>Review code faster,<br>in the order it makes sense.</h1>
   <p class="l">On your machine, with the coding agent you already use. No servers, no bot, no setup.</p>
-  <div class="s-cmd"><code id="cmd">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</code><button class="s-btn" data-copy="cmd">Copy</button></div>
-  <p class="s-note">macOS and Linux. Homebrew and Windows: see <a href="install.html">Install</a>. Needs git and the <a href="https://cli.github.com">GitHub CLI</a>.</p>
-  <div class="s-stage" aria-label="wend in the browser and in the terminal (an illustration)">
-    <div class="s-win s-web" aria-hidden="true"><div class="t"><span>wend</span><span>127.0.0.1 · #482 · Add per-user rate limiting to uploads</span></div>
-      <div class="s-body"><div class="s-side"><div>1 Limiter settings</div><div class="on">2 Rate limiter core</div><div>3 Middleware wiring</div><div>4 Upload handler</div><div>5 Limiter tests</div></div>
-        <div class="s-main"><small>STEP 2 OF 7 · HIGH · 3 HUNKS</small><h4>Rate limiter core</h4>
-          <div class="s-code"><div>39 + l.mu.RLock()</div><div>40 + b, ok := l.buckets[key]</div><div>41 + l.mu.RUnlock()</div><div class="a">42 + if !ok {</div><div class="w">44 +     l.buckets[key] = b</div></div>
-          <div class="s-ask"><i>CONCERN</i>Shared map written without the lock. Two first requests can write at once.<div class="r"><span class="g">Accept</span><span>Dismiss</span><span>Discuss</span></div></div></div></div></div>
-    <div class="s-win s-term" aria-hidden="true"><div class="t"><span>~/code/uploads $ wend 482</span></div>
-      <div class="s-tm"><div class="d">STEP 2 OF 7 · HIGH · 3 hunks</div><div class="b">Rate limiter core</div><div> </div><div class="d">39 + l.mu.RLock()</div><div class="d">41 + l.mu.RUnlock()</div><div class="a">44 +     l.buckets[key] = b</div><div class="h">┌ CONCERN ───────────────────┐</div><div><span class="h">│</span> Shared map written without <span class="h">│</span></div><div><span class="h">│</span> the lock.                  <span class="h">│</span></div><div class="h">└────────────────────────────┘</div><div><span class="b">a</span> <span class="d">accept</span>  <span class="b">x</span> <span class="d">dismiss</span>  <span class="b">A</span> <span class="d">discuss</span></div></div></div>
+  <div class="s-intro">
+    <p>wend turns a pull request into a guided review in your terminal, or in your browser. It groups the changes that belong together, puts them in reading order, and tells you how much care each part needs and which questions are worth asking. You spend your attention where the change needs it, then post your review to GitHub.</p>
+    <div>
+      <div class="s-cmd"><code id="cmd">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</code><button class="s-btn" data-copy="cmd">Copy</button></div>
+      <p class="s-note"><span id="latest"></span>macOS and Linux. Have Homebrew? It's easier to keep updated: see <a href="install.html">Install</a>, also for Windows. Needs git and the <a href="https://cli.github.com">GitHub CLI</a>.</p>
+    </div>
   </div>
 </header>
+
+<section class="s-sec" id="how"><div class="s-w">
+  <h2>A whole review, step by step</h2>
+  <p class="l">Scroll through wend reviewing a real pull request from start to finish: Bubble Tea #1693, which adds WebAssembly support (19 files, +208 −30). Every screen is real.</p>
+  <div class="s-flow" data-kind="web">
+    <ol class="s-steps">
+      <li class="s-step" data-shot="groups">
+        <span class="s-n">01 · Open the pull request</span>
+        <h3>19 files become 7 steps, in reading order</h3>
+        <p>Run <code>wend 1693</code>. GitHub shows a pull request file by file; wend reads the code instead. Hunks that touch the same functions, or call each other, are read together, and definitions come before the code that uses them.</p>
+        <p class="s-save"><b>Saves you</b> rebuilding the change in your head while you jump between files</p>
+        <div class="s-inline"><div class="s-frame s-w-only"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-groups-light.webp"><img src="wend-web-groups-dark.webp" width="1600" height="1000" alt="wend in the browser: 19 files become 7 steps, in reading order" loading="lazy"></picture></div><div class="s-frame s-t-only"><img src="wend-term-groups.webp" width="1788" height="1262" alt="wend in the terminal: 19 files become 7 steps, in reading order" loading="lazy"></div></div>
+      </li>
+      <li class="s-step" data-shot="tier">
+        <span class="s-n">02 · See how much care it needs</span>
+        <h3>Rated before you read a line</h3>
+        <p>wend rates the whole change and every step in it, and says why. This one is HIGH and needs two approvals: step 6 edits a CI workflow, which always needs a human, and build config is hard to roll back. The lockfile and test helpers are LOW.</p>
+        <p class="s-save"><b>Saves you</b> reading a lockfile with the same care as the core change</p>
+        <div class="s-inline"><div class="s-frame s-w-only"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-tier-light.webp"><img src="wend-web-tier-dark.webp" width="1600" height="1000" alt="wend in the browser: rated before you read a line" loading="lazy"></picture></div><div class="s-frame s-t-only"><img src="wend-term-tier.webp" width="1788" height="1262" alt="wend in the terminal: rated before you read a line" loading="lazy"></div></div>
+      </li>
+      <li class="s-step" data-shot="hunks">
+        <span class="s-n">03 · Read hunk by hunk</span>
+        <h3>Mark it read and it folds away</h3>
+        <p><code>space</code> marks a hunk read and takes you to the next. Read marks last across sessions and pushes, so the reading order and the header always show what is left.</p>
+        <p class="s-save"><b>Saves you</b> re-reading a whole pull request after every push</p>
+        <div class="s-inline"><div class="s-frame s-w-only"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-hunks-light.webp"><img src="wend-web-hunks-dark.webp" width="1600" height="1000" alt="wend in the browser: mark it read and it folds away" loading="lazy"></picture></div><div class="s-frame s-t-only"><img src="wend-term-hunks.webp" width="1788" height="1262" alt="wend in the terminal: mark it read and it folds away" loading="lazy"></div></div>
+      </li>
+      <li class="s-step" data-shot="asks">
+        <span class="s-n">04 · Answer the asks</span>
+        <h3>Questions on the lines they are about</h3>
+        <p>Each step arrives with a few questions and concerns from your coding agent, placed on the line they are about, highest risk first. Accept the ones that hold, dismiss the rest.</p>
+        <p class="s-save"><b>Saves you</b> hunting for problems from a blank page, and typing up the comments</p>
+        <div class="s-inline"><div class="s-frame s-w-only"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-asks-light.webp"><img src="wend-web-asks-dark.webp" width="1600" height="1000" alt="wend in the browser: questions on the lines they are about" loading="lazy"></picture></div><div class="s-frame s-t-only"><img src="wend-term-asks.webp" width="1788" height="1262" alt="wend in the terminal: questions on the lines they are about" loading="lazy"></div></div>
+      </li>
+      <li class="s-step" data-shot="discuss">
+        <span class="s-n">05 · Discuss when unsure</span>
+        <h3>A read-only agent, at the commit you review</h3>
+        <p>Not sure a point holds? Discuss it, or any lines, with your agent. It searches the repository at the commit you are reviewing and answers with file and line. <code>ctrl+f</code> asks it for the smallest fix.</p>
+        <p class="s-save"><b>Saves you</b> switching to your editor or another chat to check a hunch</p>
+        <div class="s-inline"><div class="s-frame s-w-only"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-discuss-light.webp"><img src="wend-web-discuss-dark.webp" width="1600" height="1000" alt="wend in the browser: a read-only agent, at the commit you review" loading="lazy"></picture></div><div class="s-frame s-t-only"><img src="wend-term-discuss.webp" width="1788" height="1262" alt="wend in the terminal: a read-only agent, at the commit you review" loading="lazy"></div></div>
+      </li>
+      <li class="s-step" data-shot="finish">
+        <span class="s-n">06 · Finish</span>
+        <h3>One review, under your name</h3>
+        <p>Request changes, comment or approve, posted as one GitHub review with the asks you accepted as line comments. Or hand the open points to your coding agent to fix.</p>
+        <p class="s-save"><b>Saves you</b> writing the review up by hand</p>
+        <div class="s-inline"><div class="s-frame s-w-only"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-finish-light.webp"><img src="wend-web-finish-dark.webp" width="1600" height="1000" alt="wend in the browser: one review, under your name" loading="lazy"></picture></div><div class="s-frame s-t-only"><img src="wend-term-finish.webp" width="1788" height="1262" alt="wend in the terminal: one review, under your name" loading="lazy"></div></div>
+      </li>
+    </ol>
+    <div class="s-stage">
+      <div class="s-stage-in">
+        <div class="s-stabs" role="tablist" aria-label="Where wend runs">
+          <button role="tab" data-kind="web" aria-selected="true">Web</button>
+          <button role="tab" data-kind="term" aria-selected="false" tabindex="-1">Terminal</button>
+        </div>
+        <div class="s-frame s-stack">
+          <div class="s-pic s-w-only on" data-shot="groups"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-groups-light.webp"><img src="wend-web-groups-dark.webp" width="1600" height="1000" alt="wend in the browser: 19 files become 7 steps, in reading order"></picture></div>
+          <div class="s-pic s-t-only on" data-shot="groups"><img src="wend-term-groups.webp" width="1788" height="1262" alt="wend in the terminal: 19 files become 7 steps, in reading order" loading="lazy"></div>
+          <div class="s-pic s-w-only" data-shot="tier"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-tier-light.webp"><img src="wend-web-tier-dark.webp" width="1600" height="1000" alt="wend in the browser: rated before you read a line" loading="lazy"></picture></div>
+          <div class="s-pic s-t-only" data-shot="tier"><img src="wend-term-tier.webp" width="1788" height="1262" alt="wend in the terminal: rated before you read a line" loading="lazy"></div>
+          <div class="s-pic s-w-only" data-shot="hunks"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-hunks-light.webp"><img src="wend-web-hunks-dark.webp" width="1600" height="1000" alt="wend in the browser: mark it read and it folds away" loading="lazy"></picture></div>
+          <div class="s-pic s-t-only" data-shot="hunks"><img src="wend-term-hunks.webp" width="1788" height="1262" alt="wend in the terminal: mark it read and it folds away" loading="lazy"></div>
+          <div class="s-pic s-w-only" data-shot="asks"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-asks-light.webp"><img src="wend-web-asks-dark.webp" width="1600" height="1000" alt="wend in the browser: questions on the lines they are about" loading="lazy"></picture></div>
+          <div class="s-pic s-t-only" data-shot="asks"><img src="wend-term-asks.webp" width="1788" height="1262" alt="wend in the terminal: questions on the lines they are about" loading="lazy"></div>
+          <div class="s-pic s-w-only" data-shot="discuss"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-discuss-light.webp"><img src="wend-web-discuss-dark.webp" width="1600" height="1000" alt="wend in the browser: a read-only agent, at the commit you review" loading="lazy"></picture></div>
+          <div class="s-pic s-t-only" data-shot="discuss"><img src="wend-term-discuss.webp" width="1788" height="1262" alt="wend in the terminal: a read-only agent, at the commit you review" loading="lazy"></div>
+          <div class="s-pic s-w-only" data-shot="finish"><picture><source media="(prefers-color-scheme: light)" srcset="wend-web-finish-light.webp"><img src="wend-web-finish-dark.webp" width="1600" height="1000" alt="wend in the browser: one review, under your name" loading="lazy"></picture></div>
+          <div class="s-pic s-t-only" data-shot="finish"><img src="wend-term-finish.webp" width="1788" height="1262" alt="wend in the terminal: one review, under your name" loading="lazy"></div>
+        </div>
+        <div class="s-dots"><span class="on"></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
 
 <section class="s-sec" id="why"><div class="s-w">
   <h2>Your machine, your agent, your call</h2>
@@ -47,30 +120,18 @@
 </div></section>
 
 <section class="s-sec" id="demo"><div class="s-w">
-  <div class="s-poster" id="poster">
-    <div style="text-align:center"><h2 style="font:600 28px var(--display);margin:0 0 6px">A real review, start to finish</h2>
-      <p style="margin:0 0 22px;color:var(--muted)">The steps, the asks and the finish, in under a minute.</p>
-      <button class="s-play" style="margin:0 auto;border:0;cursor:pointer" id="play" aria-label="Play the demo"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button></div>
-    <span class="s-cap">43 seconds · wend reviewing <a href="https://github.com/charmbracelet/bubbletea/pull/1693">Bubble Tea #1693</a> · nothing was posted</span>
+  <div class="s-head-row"><span class="s-eye">See it in use</span><span class="s-note">One review, start to finish, in 43 seconds</span></div>
+  <div class="s-poster playing" id="poster">
+    <video id="demoVideo" controls muted loop playsinline preload="metadata" poster="wend-demo-poster.jpg" aria-label="wend reviewing Bubble Tea #1693, start to finish">
+      <source src="wend-demo.webm" type="video/webm"><source src="wend-demo.mp4" type="video/mp4"></video>
   </div>
+  <p class="s-note" style="margin-top:12px">wend reviewing <a href="https://github.com/charmbracelet/bubbletea/pull/1693">Bubble Tea #1693</a> · nothing was posted</p>
 </div></section>
 
-<section class="s-sec" id="how"><div class="s-w">
-  <h2>How wend saves you time</h2>
-  <p class="l">What changes about reading a pull request.</p>
-  <div class="s-g3">
-    <div class="s-c"><span class="s-n">Grouping</span><h3>Not file by file, in alphabetical order</h3><p>GitHub shows a pull request file by file. wend reads the code instead: hunks that touch the same functions, or call each other, are read together, and definitions come before the code that uses them.</p><span class="s-save">Saves you: rebuilding the change in your head while you jump between files</span></div>
-    <div class="s-c"><span class="s-n">Risk</span><h3>Rated before you read a line</h3><p>wend rates the whole change and every step in it, says why, and suggests how many approvals it needs.</p><span class="s-save">Saves you: reading a lockfile with the same care as the core change</span></div>
-    <div class="s-c"><span class="s-n">Hunks</span><h3>Read marks that persist</h3><p>Mark a hunk read with space and it folds away. The reading order and the header show what is left, across sessions.</p><span class="s-save">Saves you: re-reading a whole pull request after every push</span></div>
-    <div class="s-c"><span class="s-n">Asks</span><h3>Questions on the lines they are about</h3><p>Each step arrives with a few questions, placed on the lines they are about, highest risk first.</p><span class="s-save">Saves you: hunting for problems from a blank page, and typing up the comments</span></div>
-    <div class="s-c"><span class="s-n">Discuss</span><h3>A read-only agent</h3><p>Discuss an ask or any lines with your agent. It searches the repository at the commit you are reviewing, and can check against newer code.</p><span class="s-save">Saves you: switching to your editor or another chat to check a hunch</span></div>
-    <div class="s-c"><span class="s-n">Finish</span><h3>Finish where you review</h3><p>Request changes, comment or approve as one GitHub review under your login, or hand the open points to your coding agent.</p></div>
-  </div>
-</div></section>
 
 <section class="s-sec" id="also"><div class="s-w">
   <h2>Also in wend</h2>
-  <p class="l">Smaller things that add up.</p>
+  <p class="l">Built for reviewers, now that most changes arrive with an AI's help.</p>
   <div class="s-g4">
     <div class="s-c"><h3>Fix it where you review</h3><p>ctrl+f asks the agent for a minimal fix, shown as a diff. ctrl+e writes it to your file only if the file is the version you reviewed; ctrl+z takes it out. Nothing is staged or committed.</p></div>
     <div class="s-c"><h3>See the code around a change</h3><p>e shows the whole enclosing function, and more with each press. In the browser, use the link on each hunk.</p></div>
@@ -169,7 +230,7 @@ brew install adesinah/wend/wend</div></div>
   <div class="s-c"><h3>Beta terms</h3><p>Free during the beta. Not open source: use it, but don't redistribute, resell or reverse-engineer it. No warranty; features may change. <a href="https://github.com/adesinah/wend-releases/blob/main/TERMS.md">Full terms</a>.</p></div>
 </div></div></section>
 
-<div class="s-w"><footer class="s-foot"><span>wend · private beta, free while it lasts</span><a href="releases.html">All releases</a><a href="https://github.com/adesinah/wend-releases/issues">Issues</a><span>Not open source. No warranty.</span></footer></div>
+<div class="s-w"><footer class="s-foot"><span>wend · completely free</span><a href="releases.html">All releases</a><a href="https://github.com/adesinah/wend-releases/issues">Issues</a><span>Not open source. No warranty.</span></footer></div>
 
 <script>
 // copy a command
@@ -180,13 +241,41 @@ document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("clic
     setTimeout(() => { b.textContent = "Copy"; b.classList.remove("ok"); }, 1600);
   } catch (e) {}
 }));
-// the demo: the poster until it is asked for, then the video, playing
-document.getElementById("play").addEventListener("click", () => {
-  const p = document.getElementById("poster");
-  p.classList.add("playing");
-  p.innerHTML = `<video controls autoplay playsinline poster="wend-demo-poster.jpg">
-    <source src="wend-demo.webm" type="video/webm"><source src="wend-demo.mp4" type="video/mp4"></video>`;
-});
+// the review flow: the screenshot beside the step you are reading. Web or
+// Terminal for all of them; on a phone each step shows its own, inline.
+(() => {
+  const flow = document.querySelector(".s-flow");
+  const steps = [...flow.querySelectorAll(".s-step")], dots = [...flow.querySelectorAll(".s-dots span")];
+  const tabs = [...flow.querySelectorAll(".s-stabs button")];
+  const show = (name) => {
+    flow.querySelectorAll(".s-pic").forEach((p) => p.classList.toggle("on", p.dataset.shot === name));
+    steps.forEach((st, i) => { const on = st.dataset.shot === name; st.classList.toggle("on", on); dots[i].classList.toggle("on", on); });
+  };
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) show(e.target.dataset.shot); }),
+    { rootMargin: "-45% 0px -50% 0px" }); // the step crossing the middle of the window
+  steps.forEach((st) => io.observe(st));
+  const pick = (kind, focus) => {
+    flow.dataset.kind = kind;
+    tabs.forEach((t) => { const on = t.dataset.kind === kind; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+  };
+  tabs.forEach((t) => t.addEventListener("click", () => pick(t.dataset.kind)));
+  flow.querySelector(".s-stabs").addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); pick(flow.dataset.kind === "web" ? "term" : "web", true); }
+  });
+})();
+// the latest release, from GitHub: "Latest: v0.6.0, released 17 Dec 2026."
+fetch("https://api.github.com/repos/adesinah/wend-releases/releases/latest").then((r) => r.ok ? r.json() : null).then((rel) => {
+  if (!rel || !rel.tag_name) return;
+  const date = new Date(rel.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  document.getElementById("latest").textContent = `Latest: ${rel.tag_name}, released ${date}. `;
+}).catch(() => {});
+// the demo plays, muted, while it is on screen: no click needed. Not for
+// someone who asked for less motion: the controls start it.
+(() => {
+  const v = document.getElementById("demoVideo");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.4 }).observe(v);
+})();
 </script>
 </body>
 </html>
