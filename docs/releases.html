@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wend releases · what changed</title>
+<meta name="description" content="Every version of wend, newest first.">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="s-w"><nav class="s-nav" aria-label="Main">
+  <a class="s-logo" href="./">wend<b>.</b></a>
+  <a class="s-hide" href="./#how">How it works</a><a class="s-hide" href="./#languages">Languages</a><a class="s-hide" href="install.html">Install</a>
+  <a class="s-hide" href="./#privacy">Privacy</a><a class="s-hide" href="./#teams">Teams</a><a class="s-hide" href="releases.html" aria-current="page">Releases</a>
+  <span class="s-gap"></span>
+  <details class="s-m"><summary class="s-btn">Menu</summary><div class="s-dd"><a href="./#how">How it works</a><a href="./#languages">Languages</a><a href="install.html">Install</a><a href="./#privacy">Privacy</a><a href="./#teams">Teams</a><a href="releases.html">Releases</a></div></details>
+  <a class="s-btn" href="install.html">Install wend</a>
+</nav></div>
+
+<main class="s-w" style="padding-top:56px">
+  <span class="s-tag">Releases</span>
+  <h1 style="font:600 40px/1.1 var(--display);margin:16px 0 10px">What changed</h1>
+  <p style="color:var(--muted);font-size:17px;max-width:640px;margin:0 0 32px">Every version of wend, newest first. Update with <code>wend update</code>, which prints the command for how you installed it.</p>
+  <div id="list"><p class="s-note">Loading the releases from GitHub…</p></div>
+  <noscript><p><a href="https://github.com/adesinah/wend-releases/releases">See the releases on GitHub.</a></p></noscript>
+</main>
+<div class="s-w"><footer class="s-foot"><span>wend · private beta, free while it lasts</span><a href="https://github.com/adesinah/wend-releases/releases">Releases on GitHub</a><a href="https://github.com/adesinah/wend-releases/issues">Issues</a><span>Not open source. No warranty.</span></footer></div>
+
+<script>
+// The release notes, as GitHub has them (its public API, no login). Each
+// note is escaped first, then its Markdown drawn (md below).
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function inline(s) {
+  const codes = [], links = [];
+  let held = String(s).replace(/`([^`\n]+)`/g, (_, c) => `\uE000${codes.push(c) - 1}\uE001`);
+  // [text](https://…): only web links
+  held = held.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, t, u) => `\uE002${links.push([t, u]) - 1}\uE003`);
+  return esc(held)
+    .replace(/\*\*(\S(?:.*?\S)?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[\s(])\*(\S(?:[^*]*?\S)?)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>")
+    .replace(/\uE002(\d+)\uE003/g, (_, n) => `<a href="${esc(links[n][1])}">${esc(links[n][0])}</a>`)
+    .replace(/\uE000(\d+)\uE001/g, (_, n) => `<code>${esc(codes[n])}</code>`);
+}
+// md draws what the notes use: paragraphs, headings, bullet and numbered
+// lists, tables, ``` blocks, **bold**, *italic*, `code` and links.
+function md(src) {
+  const out = [], para = [];
+  let list = "";
+  const flush = () => { if (para.length) { out.push(`<p>${inline(para.join(" "))}</p>`); para.length = 0; } };
+  const close = () => { if (list) { out.push(`</${list}>`); list = ""; } };
+  const lines = String(src || "").replace(/\r/g, "").split("\n");
+  const cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    let m;
+    if (/^\s*```/.test(l)) {
+      flush(); close();
+      const body = [];
+      for (i++; i < lines.length && !/^\s*```/.test(lines[i]); i++) body.push(lines[i]);
+      out.push(`<pre><code>${esc(body.join("\n"))}</code></pre>`);
+    } else if (/^\s*\|/.test(l) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+      flush(); close();
+      let t = `<table><tr>${cells(l).map((c) => `<th>${inline(c)}</th>`).join("")}</tr>`;
+      for (i += 2; i < lines.length && /^\s*\|/.test(lines[i]); i++) t += `<tr>${cells(lines[i]).map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`;
+      i--;
+      out.push(t + "</table>");
+    } else if (!l.trim()) { flush(); close(); }
+    else if ((m = l.match(/^#{1,6}\s+(.*)/))) { flush(); close(); out.push(`<p class="h">${inline(m[1])}</p>`); }
+    else if ((m = l.match(/^\s*(?:[-*]|(\d+)[.)])\s+(.*)/))) {
+      flush();
+      const kind = m[1] ? "ol" : "ul";
+      if (list !== kind) { close(); out.push(`<${kind}>`); list = kind; }
+      out.push(`<li>${inline(m[2])}</li>`);
+    } else if (list && /^\s+\S/.test(l)) out[out.length - 1] = out[out.length - 1].replace(/<\/li>$/, " " + inline(l.trim()) + "</li>");
+    else { close(); para.push(l); }
+  }
+  flush(); close();
+  return out.join("");
+}
+const list = document.getElementById("list");
+fetch("https://api.github.com/repos/adesinah/wend-releases/releases?per_page=50")
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+  .then((rs) => {
+    rs = rs.filter((r) => !r.draft && !r.prerelease);
+    if (!rs.length) throw new Error("none");
+    list.innerHTML = rs.map((r, i) => {
+      const when = r.published_at ? new Date(r.published_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+      return `<div class="s-rel"><h3><a href="${esc(r.html_url)}">${esc(r.tag_name)}</a>${i === 0 ? '<span class="s-badge">latest</span>' : ""}<span class="when">${esc(when)}</span></h3>
+        <div class="md">${md(r.body) || '<p>No notes.</p>'}</div></div>`;
+    }).join("");
+  })
+  .catch(() => { list.innerHTML = '<p>Could not load the releases here. <a href="https://github.com/adesinah/wend-releases/releases">See them on GitHub.</a></p>'; });
+</script>
+</body>
+</html>

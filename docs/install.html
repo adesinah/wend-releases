@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install wend</title>
+<meta name="description" content="Install wend: one command on macOS and Linux, Homebrew, or a download for Windows.">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="s-w"><nav class="s-nav" aria-label="Main">
+  <a class="s-logo" href="./">wend<b>.</b></a>
+  <a class="s-hide" href="./#how">How it works</a><a class="s-hide" href="./#languages">Languages</a><a class="s-hide" href="install.html" aria-current="page">Install</a>
+  <a class="s-hide" href="./#privacy">Privacy</a><a class="s-hide" href="./#teams">Teams</a><a class="s-hide" href="releases.html">Releases</a>
+  <span class="s-gap"></span>
+  <details class="s-m"><summary class="s-btn">Menu</summary><div class="s-dd"><a href="./#how">How it works</a><a href="./#languages">Languages</a><a href="install.html">Install</a><a href="./#privacy">Privacy</a><a href="./#teams">Teams</a><a href="releases.html">Releases</a></div></details>
+</nav></div>
+
+<main class="s-w" style="padding-top:56px">
+  <span class="s-tag" id="ver">latest</span>
+  <h1 style="font:600 40px/1.1 var(--display);margin:16px 0 10px">Install wend</h1>
+  <p class="l" style="color:var(--muted);font-size:17px;max-width:640px;margin:0 0 32px">One command on macOS and Linux. A zip on Windows. wend runs from your terminal, in any git repository.</p>
+
+  <div class="s-tabs" role="tablist" aria-label="How to install">
+    <button role="tab" id="t-script" aria-controls="p-script" class="on" aria-selected="true">Install script</button>
+    <button role="tab" id="t-brew" aria-controls="p-brew" aria-selected="false">Homebrew</button>
+    <button role="tab" id="t-win" aria-controls="p-win" aria-selected="false">Windows</button>
+  </div>
+  <div class="s-pane" id="p-script" role="tabpanel" aria-labelledby="t-script">
+    <p class="l" style="margin:0">Works on macOS and Linux. It checks the download against the release's checksums and puts wend in <code>~/.local/bin</code>, with no sudo. If that folder isn't on your PATH yet, it prints the line to add for your shell. <a href="install.sh">Read the script</a> first if you like.</p>
+    <div class="s-cmd" style="max-width:none;margin:14px 0 0"><code id="c-script">curl -fsSL https://adesinah.github.io/wend-releases/install.sh | sh</code><button class="s-btn p" data-copy="c-script" style="min-height:36px">Copy</button></div>
+    <p class="s-note">Update: run the same line again. Remove: <code>rm ~/.local/bin/wend</code></p>
+  </div>
+  <div class="s-pane" id="p-brew" role="tabpanel" aria-labelledby="t-brew" hidden>
+    <p class="l" style="margin:0">macOS, with Homebrew. Line 1 adds wend's tap, line 2 trusts it (Homebrew won't install from a tap outside its own until you do), line 3 installs wend.</p>
+    <div class="s-pre" id="c-brew">brew tap adesinah/wend https://github.com/adesinah/wend-releases
+brew trust adesinah/wend
+brew install adesinah/wend/wend</div>
+    <p style="margin:10px 0 0"><button class="s-btn" data-copy="c-brew">Copy all three lines</button></p>
+    <p class="s-note">Update with <code>brew upgrade --cask wend</code>. Remove with <code>brew uninstall --cask wend</code>, then <code>brew untap adesinah/wend</code>.</p>
+  </div>
+  <div class="s-pane" id="p-win" role="tabpanel" aria-labelledby="t-win" hidden>
+    <p class="l" style="margin:0">Download the zip for your machine below, right-click it and choose Extract All, then in PowerShell, in the folder you extracted:</p>
+    <div class="s-pre" id="c-win">mkdir $HOME\bin -Force
+move wend.exe $HOME\bin\
+$path = [Environment]::GetEnvironmentVariable("Path", "User")
+[Environment]::SetEnvironmentVariable("Path", "$path;$HOME\bin", "User")</div>
+    <p style="margin:10px 0 0"><button class="s-btn" data-copy="c-win">Copy</button></p>
+    <p class="s-note">Then open a new terminal. Update: download the new zip and replace <code>wend.exe</code>. Remove: delete it.</p>
+  </div>
+
+  <h2 style="font:600 22px var(--display);margin:56px 0 12px">Download a build</h2>
+  <div class="s-dl">
+    <a class="s-btn" href="https://github.com/adesinah/wend-releases/releases/latest/download/wend_darwin_arm64.tar.gz">macOS · Apple silicon</a>
+    <a class="s-btn" href="https://github.com/adesinah/wend-releases/releases/latest/download/wend_darwin_amd64.tar.gz">macOS · Intel</a>
+    <a class="s-btn" href="https://github.com/adesinah/wend-releases/releases/latest/download/wend_linux_amd64.tar.gz">Linux · x86-64</a>
+    <a class="s-btn" href="https://github.com/adesinah/wend-releases/releases/latest/download/wend_linux_arm64.tar.gz">Linux · ARM64</a>
+    <a class="s-btn" href="https://github.com/adesinah/wend-releases/releases/latest/download/wend_windows_amd64.zip">Windows · x86-64</a>
+    <a class="s-btn" href="https://github.com/adesinah/wend-releases/releases/latest/download/wend_windows_arm64.zip">Windows · ARM64</a>
+  </div>
+  <p class="s-note">Checksums: <a href="https://github.com/adesinah/wend-releases/releases/latest/download/checksums.txt">checksums.txt</a>. On macOS a file downloaded in the browser may be blocked as “from an unidentified developer”: run <code>xattr -d com.apple.quarantine wend</code> once, or use the install script or Homebrew.</p>
+
+  <div class="s-g2" style="margin-top:56px">
+    <div class="s-c"><h3>Before you start</h3><ul class="s-list" style="margin-top:12px">
+      <li><code>git</code> <span>any recent version</span></li>
+      <li><code>gh auth login</code> <span>the <a href="https://cli.github.com">GitHub CLI</a>, signed in</span></li>
+      <li><span>An AI: Claude Code or Codex, an API key, or a local Ollama model</span></li></ul></div>
+    <div class="s-c"><h3>Then check it</h3><p style="margin-bottom:10px">wend -version works anywhere. For wend doctor, first cd into a git repository.</p>
+      <div class="s-pre">wend -version
+cd ~/code/your-repo
+wend doctor</div>
+      <p style="margin-top:10px">wend doctor lists what is missing and the line that fixes it, including which AI it found. “command not found” means the folder with wend isn't on your PATH yet.</p></div>
+  </div>
+  <div class="s-c" style="margin-top:16px"><h3>What it keeps on your computer</h3><p>Settings in <code>~/.config/wend</code>, logs and the last update check in <code>~/.local/state/wend</code>, and each repository's review progress in its own <code>.git/wend</code> folder; a review of uncommitted work also keeps its snapshot under <code>refs/wend/snap/</code> in that repository (the newest ten, and any under a month old). Delete those after uninstalling to remove every trace.</p></div>
+</main>
+<div class="s-w"><footer class="s-foot"><span>wend · private beta, free while it lasts</span><a href="releases.html">All releases</a><a href="https://github.com/adesinah/wend-releases/issues">Issues</a><span>Not open source. No warranty.</span></footer></div>
+
+<script>
+// the tabs
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function pick(t) {
+  tabs.forEach((x) => { const on = x === t; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); document.getElementById(x.getAttribute("aria-controls")).hidden = !on; });
+}
+tabs.forEach((t) => t.addEventListener("click", () => pick(t)));
+// open on the reader's system: Windows or a Mac with Homebrew in mind
+if (/Windows/.test(navigator.userAgent)) pick(document.getElementById("t-win"));
+if (location.hash === "#brew") pick(document.getElementById("t-brew"));
+// copy
+document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+  const label = b.textContent;
+  try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent.trim()); b.textContent = "Copied"; setTimeout(() => (b.textContent = label), 1600); } catch (e) {}
+}));
+// the latest version, from GitHub's public API (no login)
+fetch("https://api.github.com/repos/adesinah/wend-releases/releases/latest").then((r) => r.ok && r.json()).then((r) => {
+  if (r && r.tag_name) document.getElementById("ver").textContent = r.tag_name + " · latest";
+}).catch(() => {});
+</script>
+</body>
+</html>
