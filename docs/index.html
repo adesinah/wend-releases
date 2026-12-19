@@ -218,16 +218,57 @@ brew install adesinah/wend/wend</div></div>
   <h2>wend for teams</h2>
   <p class="l">No team plan to buy and nothing to install on GitHub: each reviewer runs wend on their own machine, with their own agent. <a href="https://cal.com/adesina/quick-chat">Rolling it out? Talk to us.</a></p>
   <div class="s-g3">
-    <div class="s-c"><h3>One set of rules</h3><p>Put a <code>REVIEW.md</code> in the repository. wend applies it to every review, from the base commit, so a PR can't change its own rules.</p></div>
+    <div class="s-c"><h3>One set of rules</h3><p>Put a <code>REVIEW.md</code> in the repository (<a href="#review-md">a sample</a>). wend applies it to every review, from the base commit, so a PR can't change its own rules.</p></div>
     <div class="s-c"><h3>Reviews land where they always do</h3><p>What you post is a normal GitHub review under each reviewer's login. Branch protection and required approvals work as before.</p></div>
     <div class="s-c"><h3>Nothing new to trust</h3><p>No vendor gets access to your repositories. Code goes only to the AI provider each reviewer already uses.</p></div>
   </div>
 </div></section>
 
+<section class="s-sec" id="review-md"><div class="s-w">
+  <h2>A sample REVIEW.md</h2>
+  <p class="l">Copy it to the root of your repository and make it yours. wend reads every <code>REVIEW.md</code> at the root, in <code>.github/</code> or <code>docs/</code>, and in the folders a change touches, always from the base commit.</p>
+  <div class="s-rmd">
+    <div class="s-g1">
+      <div class="s-c"><h3>Always needs a human</h3><p>A step touching these paths is rated HIGH, so the change needs two human approvals, whatever the AI thinks. CI workflows, migrations, SQL, auth, crypto and security folders, CODEOWNERS and REVIEW.md itself are on this list already (their tests excepted).</p></div>
+      <div class="s-c"><h3>Low risk</h3><p>A step made only of these paths drops to LOW, so you can skim it.</p></div>
+      <div class="s-c"><h3>Nit cap</h3><p>At most this many style nits per review. The strictest cap wins.</p></div>
+      <div class="s-c"><h3>Everything else</h3><p>Plain prose. Your coding agent reads it with every step and asks the questions your team cares about.</p></div>
+      <p class="s-note">Paths work like <code>.gitignore</code>: <code>dir/</code> is everything under it, <code>**/</code> any depth. In a subfolder's REVIEW.md they are relative to that folder. <a href="REVIEW.example.md" download="REVIEW.md">Download it</a>.</p>
+    </div>
+    <div class="s-rmd-code"><button class="s-btn" data-copy="reviewMd">Copy</button><pre id="reviewMd"># How we review this repository
+
+wend reads all of this. The AI follows the prose.
+The headings below also rate each path, before any AI runs.
+
+## Always needs a human
+- .github/workflows/
+- internal/auth/
+- internal/billing/**
+- go.mod
+
+## Low risk
+- docs/
+- **/*_gen.go
+- testdata/
+
+Nit cap: 3
+
+## What matters here
+- Errors are wrapped with context, never swallowed or only logged.
+- A change to the public API needs a CHANGELOG entry.
+- A new config option needs a default, docs and a test.
+- Anything that touches money is rounded once, at the edge.
+
+## Don&#x27;t comment on
+- Formatting: gofmt and the linter handle it.
+- Naming, unless a name is misleading.</pre></div>
+  </div>
+</div></section>
+
 <section class="s-sec" id="feedback"><div class="s-w"><div class="s-g3">
   <div class="s-c"><h3>Something went wrong</h3><p>Run <code>wend bug "what happened"</code>. It shows what it collected (session log, crash reports, setup checks, never code) and with <code>--issue</code> files it after asking.</p></div>
-  <div class="s-c"><h3>Ideas and questions</h3><p><a href="https://github.com/adesinah/wend-releases/issues/new/choose">Open an issue on GitHub.</a> Tell us what you reviewed and what felt slow or unclear. This is a beta, and your feedback shapes it.</p></div>
-  <div class="s-c"><h3>Beta terms</h3><p>Free during the beta. Not open source: use it, but don't redistribute, resell or reverse-engineer it. No warranty; features may change. <a href="https://github.com/adesinah/wend-releases/blob/main/TERMS.md">Full terms</a>.</p></div>
+  <div class="s-c"><h3>Ideas and questions</h3><p><a href="https://github.com/adesinah/wend-releases/issues/new/choose">Open an issue on GitHub.</a> Tell us what you reviewed and what felt slow or unclear. Your feedback shapes it.</p></div>
+  <div class="s-c"><h3>Terms</h3><p>Completely free. Not open source: use it, but don't redistribute, resell or reverse-engineer it. No warranty; features may change. <a href="https://github.com/adesinah/wend-releases/blob/main/TERMS.md">Full terms</a>.</p></div>
 </div></div></section>
 
 <div class="s-w"><footer class="s-foot"><span>wend · completely free</span><a href="releases.html">All releases</a><a href="https://github.com/adesinah/wend-releases/issues">Issues</a><span>Not open source. No warranty.</span></footer></div>

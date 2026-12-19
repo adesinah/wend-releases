@@ -191,3 +191,13 @@ a { color: var(--accent-ink); text-underline-offset: 3px; }
   .s-inline { display: block; margin-top: 18px; }
   .s-inline .s-frame { aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0d1117; }
 }
+
+/* ---- a sample REVIEW.md: what each part does, beside the file ---- */
+.s-rmd { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; clear: both; }
+.s-g1 .s-c { background: transparent; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); padding: 0 0 18px; margin-bottom: 18px; }
+.s-g1 .s-c h3 { font-size: 17px; margin-bottom: 6px; }
+.s-rmd-code { position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.s-rmd-code pre { margin: 0; padding: 20px 22px; font: 13.5px/1.7 var(--mono); color: var(--text); overflow-x: auto; }
+.s-rmd-code .s-btn { position: absolute; top: 10px; right: 10px; min-height: 32px; padding: 0 12px; }
+.s-rmd-code .s-btn.ok { color: var(--add); }
+@media (max-width: 760px) { .s-rmd { grid-template-columns: minmax(0, 1fr); gap: 24px; } .s-rmd-code pre { font-size: 12.5px; white-space: pre-wrap; padding-top: 52px; } }
